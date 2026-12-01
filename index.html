@@ -156,6 +156,19 @@
   @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 4s; } }
   .overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(255, 255, 255, .96); }
 
+  .segmento.medios { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .segmento.medios button { font-size: 18px; padding-left: 4px; padding-right: 4px; }
+  .opcion-pago { display: block; width: 100%; margin: 0 0 12px; padding: 14px; min-height: 64px; text-align: left; font: inherit; color: var(--gris); background: #fff; border: 3px solid var(--gris); border-radius: 14px; cursor: pointer; }
+  .opcion-pago strong { display: block; font-size: 20px; overflow-wrap: anywhere; }
+  .opcion-pago span { display: block; font-size: 17px; white-space: pre-line; }
+  .opcion-pago[aria-pressed="true"] { background: var(--verde-bg); border-color: var(--verde); }
+  .opcion-pago.vencida strong::after { content: " · VENCIDA"; color: var(--rojo); }
+  .cifras { display: grid; gap: 10px; margin: 0 0 18px; }
+  .cifra { padding: 12px 14px; border: 3px solid var(--gris); border-radius: 14px; }
+  .cifra span { display: block; font-size: 16px; font-weight: 600; color: #455a64; }
+  .cifra strong { display: block; font-size: 26px; overflow-wrap: anywhere; }
+  .cifra.mal { background: var(--rojo-bg); border-color: var(--rojo); }
+  .detalle { margin: -4px 0 14px 10px; padding-left: 10px; border-left: 4px solid var(--verde); }
   .pie { margin-top: 28px; padding-top: 12px; border-top: 2px solid #cfd8dc; }
   .mini { margin-top: 10px; font-size: 15px; color: #455a64; text-align: center; }
 
@@ -203,6 +216,7 @@
     <div class="logo" role="img" aria-label="Ganadera Oroite S.A. · Brangus"></div>
     <h1>¿Qué querés cargar?</h1>
     <div id="menu"></div>
+    <button type="button" class="btn btn-sec" id="btn-ir-resumen" hidden>📊 Ver resumen</button>
     <div class="pie">
       <button type="button" class="btn btn-sec btn-chico" id="btn-actualizar">🔄 Actualizar listas</button>
       <button type="button" class="btn btn-sec btn-chico" id="btn-salir">🔒 Salir (olvidar el PIN en este equipo)</button>
@@ -284,6 +298,30 @@
     <button type="button" class="btn btn-sec" id="c-agregar">➕ Agregar producto</button>
     <div class="total" id="c-total" aria-live="polite"></div>
 
+    <div id="c-pagada-campo" hidden>
+      <button type="button" class="opcion-pago" id="c-pagada" aria-pressed="false">
+        <strong>✅ Ya está pagada</strong><span>Tocá si la pagaste: se guarda también el pago</span>
+      </button>
+      <div id="c-pago-datos" hidden>
+        <div class="campo" data-campo="medio">
+          <span class="etiqueta" id="c-medio-etq">Con qué se pagó</span>
+          <div class="segmento medios" id="c-medio" role="group" aria-labelledby="c-medio-etq">
+            <button type="button" data-valor="Transferencia">Transferencia</button>
+            <button type="button" data-valor="Cheque">Cheque</button>
+            <button type="button" data-valor="Efectivo">Efectivo</button>
+            <button type="button" data-valor="QR">QR</button>
+          </div>
+          <div class="error" role="alert"></div>
+        </div>
+        <div class="campo" data-campo="pagonro" id="c-pagonro-campo">
+          <label for="c-pagonro">Número de comprobante del pago</label>
+          <input type="text" id="c-pagonro" maxlength="40" autocomplete="off" spellcheck="false">
+          <div class="error" role="alert"></div>
+        </div>
+        <p class="ayuda" id="c-efectivo" hidden>En efectivo la app pone el número (EF-001, EF-002…).</p>
+      </div>
+    </div>
+
     <div class="campo" data-campo="foto">
       <span class="etiqueta">Foto de la factura <span class="opc">(obligatoria)</span></span>
       <div class="foto-botones">
@@ -317,6 +355,91 @@
     <button type="button" class="btn" id="s-revisar">Revisar ▶</button>
     <button type="button" class="btn btn-sec" data-accion="inicio">◀ Volver al inicio</button>
     <button type="button" class="btn btn-sec btn-chico" id="s-limpiar">🗑 Vaciar el formulario</button>
+  </section>
+
+  <section id="p-pago" class="pantalla" hidden>
+    <h1>💰 Registrar pago</h1>
+    <div class="caja caja-aviso" id="g-estado" hidden></div>
+    <div id="g-proveedores"></div>
+    <div id="g-formulario" hidden>
+      <div class="campo" data-campo="proveedor">
+        <span class="etiqueta">Proveedor</span>
+        <button type="button" class="elegir puesto" id="g-proveedor-btn"></button>
+        <div class="error" role="alert"></div>
+      </div>
+      <div class="campo" data-campo="facturas">
+        <span class="etiqueta">Facturas a pagar <span class="opc">(tocá una o varias)</span></span>
+        <div id="g-facturas"></div>
+        <div class="error" role="alert"></div>
+      </div>
+      <div class="campo" data-campo="fecha">
+        <label for="g-fecha">Fecha del pago</label>
+        <input type="date" id="g-fecha">
+        <div class="error" role="alert"></div>
+      </div>
+      <div class="campo" data-campo="medio">
+        <span class="etiqueta" id="g-medio-etq">Medio de pago</span>
+        <div class="segmento medios" id="g-medio" role="group" aria-labelledby="g-medio-etq">
+          <button type="button" data-valor="Transferencia">Transferencia</button>
+          <button type="button" data-valor="Cheque">Cheque</button>
+          <button type="button" data-valor="Efectivo">Efectivo</button>
+          <button type="button" data-valor="QR">QR</button>
+        </div>
+        <div class="error" role="alert"></div>
+      </div>
+      <div class="campo" data-campo="nro" id="g-nro-campo">
+        <label for="g-nro">Número de comprobante</label>
+        <input type="text" id="g-nro" maxlength="40" autocomplete="off" spellcheck="false">
+        <div class="error" role="alert"></div>
+      </div>
+      <p class="ayuda" id="g-efectivo" hidden>En efectivo la app pone el número (EF-001, EF-002…).</p>
+      <div class="dos">
+        <div class="campo" data-campo="moneda">
+          <span class="etiqueta" id="g-moneda-etq">Moneda del pago</span>
+          <div class="segmento" id="g-moneda" role="group" aria-labelledby="g-moneda-etq">
+            <button type="button" data-valor="Gs">Gs</button>
+            <button type="button" data-valor="USD">USD</button>
+          </div>
+          <div class="error" role="alert"></div>
+        </div>
+        <div class="campo" data-campo="tc" id="g-tc-campo" hidden>
+          <label for="g-tc">Tipo de cambio <span class="opc">(Gs por USD)</span></label>
+          <input type="text" id="g-tc" inputmode="decimal" autocomplete="off">
+          <div class="ayuda"></div>
+          <div class="error" role="alert"></div>
+        </div>
+      </div>
+      <div class="total" id="g-total" aria-live="polite"></div>
+      <div class="campo" data-campo="nota">
+        <label for="g-nota">Nota <span class="opc">(opcional)</span></label>
+        <input type="text" id="g-nota" maxlength="200" autocomplete="off">
+      </div>
+      <div class="campo" data-campo="foto">
+        <span class="etiqueta">Foto del comprobante <span class="opc">(opcional)</span></span>
+        <div class="foto-botones">
+          <button type="button" class="btn btn-gris" id="g-foto-sacar">📷 Sacar foto</button>
+          <button type="button" class="btn btn-sec" id="g-foto-elegir">🖼 Elegir archivo</button>
+        </div>
+        <input type="file" id="g-foto-camara" accept="image/*" capture="environment" hidden>
+        <input type="file" id="g-foto-archivo" accept="image/*" hidden>
+        <img id="g-foto-vista" class="foto-vista" alt="Foto del comprobante" hidden>
+        <div class="ayuda" id="g-foto-estado" aria-live="polite"></div>
+        <button type="button" class="btn btn-sec btn-chico" id="g-foto-quitar" hidden>🗑 Quitar la foto</button>
+        <div class="error" role="alert"></div>
+      </div>
+      <div class="caja caja-error" id="g-errores" hidden></div>
+      <button type="button" class="btn" id="g-revisar">Revisar ▶</button>
+      <button type="button" class="btn btn-sec btn-chico" id="g-limpiar">🗑 Vaciar el formulario</button>
+    </div>
+    <button type="button" class="btn btn-sec" data-accion="inicio">◀ Volver al inicio</button>
+  </section>
+
+  <section id="p-resumen" class="pantalla" hidden>
+    <h1>📊 Resumen</h1>
+    <div class="caja caja-aviso" id="m-estado" hidden></div>
+    <div id="m-contenido"></div>
+    <button type="button" class="btn btn-sec" id="m-actualizar">🔄 Actualizar</button>
+    <button type="button" class="btn btn-sec" data-accion="inicio">◀ Volver al inicio</button>
   </section>
 
   <section id="p-revision" class="pantalla" hidden>
@@ -427,7 +550,7 @@
 /* ===================== Configuración ===================== */
 /* Dirección de la aplicación web de Google (termina en /exec). Es lo ÚNICO que se cambia acá. */
 var URL_SERVICIO = 'https://script.google.com/macros/s/AKfycbzB9nIUT3HbGNMiatjGQUcG2T0KMT011aGyRsi_dqvLqP3W7Pb-WFIF6y8nUKyqN_mB/exec';
-var VERSION_PAGINA = '0.8.0';
+var VERSION_PAGINA = '0.9.0';
 var ESPERA_MAXIMA_MS = 120000;
 
 /* ===================== Utilidades ===================== */
@@ -519,7 +642,9 @@ function dias(isoDesde, isoHasta) { return Math.round((Date.parse(isoHasta) - Da
 /* ===================== Estado y servidor ===================== */
 var estado = {
   pin: leerLocal('pin') || '', equipo: leerLocal('equipo') || '', listas: null,
-  cargando: false, enviando: false, envio: {}, revision: null, foto: null, preparandoFoto: false
+  cargando: false, enviando: false, envio: {}, revision: null,
+  fotos: { c: null, g: null }, preparando: { c: false, g: false }, numeroFoto: { c: 0, g: 0 },     // c: compra, g: pago
+  cuentas: null, pago: { proveedor: '', facturas: {} }, resumen: null, abierto: {}
 };
 if (!estado.equipo) {
   estado.equipo = (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'CEL-' : 'PC-') + nuevoId().replace(/-/g, '').substring(0, 4).toUpperCase();
@@ -598,6 +723,9 @@ function pedirPin(mensaje) {
   estado.pin = '';
   estado.listas = null;
   estado.listasViejas = null;
+  estado.cuentas = null;                       // ni deudas ni resumen
+  estado.resumen = null;
+  $('m-contenido').textContent = '';
   borrarLocal('pin');
   borrarLocal('listas');                       // sin PIN no se ven costos ni stock
   actualizarFormularios();
@@ -910,7 +1038,18 @@ function pintarCompra() {
     if (sub === null) completo = false; else total += sub;
   });
   $('c-total').textContent = 'Total: ' + monto(total, moneda) + (completo ? '' : ' (incompleto)');
+  $('c-pagada-campo').hidden = !puedeMarcarPagada();
+  var pagada = marcadaPagada(), efectivo = elegido('c-medio') === 'Efectivo';
+  $('c-pago-datos').hidden = !pagada;
+  $('c-pagonro-campo').hidden = efectivo;
+  $('c-efectivo').hidden = !efectivo;
 }
+/* Solo al contado, con un servidor que sepa de pagos y con fecha posterior al corte */
+function puedeMarcarPagada() {
+  var l = estado.listas;
+  return !!(l && l.medios && elegido('c-condicion') === 'Contado' && (!l.corte || $('c-fecha').value > l.corte));
+}
+function marcadaPagada() { return puedeMarcarPagada() && $('c-pagada').getAttribute('aria-pressed') === 'true'; }
 
 function leerCompra() {
   var s = $('p-compra'), e = [], moneda = elegido('c-moneda'), comprobante = elegido('c-comprobante');
@@ -946,8 +1085,16 @@ function leerCompra() {
     if (!(l.precio > 0)) marcar(nodo, 'precio', 'Precio mayor que 0', e, p);
     d.lineas.push(l);
   });
-  if (estado.preparandoFoto) marcar(s, 'foto', 'Esperá: se está preparando la foto', e);
-  else if (estado.foto) d.foto = { id: estado.foto.id };
+  if (marcadaPagada()) {
+    d.pago = { medio: elegido('c-medio'), nro: '' };
+    if (!d.pago.medio) marcar(s, 'medio', 'Elegí con qué se pagó', e);
+    if (d.pago.medio !== 'Efectivo') {
+      d.pago.nro = $('c-pagonro').value.trim();
+      if (d.pago.medio && !d.pago.nro) marcar(s, 'pagonro', 'Falta el número de comprobante del pago', e);
+    }
+  }
+  if (estado.preparando.c) marcar(s, 'foto', 'Esperá: se está preparando la foto', e);
+  else if (estado.fotos.c) d.foto = { id: estado.fotos.c.id };
   else if (!estado.listas || estado.listas.fotoObligatoria) marcar(s, 'foto', 'Falta la foto de la factura', e);
   mostrarErrores('c-errores', e);
   return e.length ? null : d;
@@ -965,50 +1112,60 @@ function revisionCompra(d) {
   });
   var datos = [['Fecha', dmy(d.fecha)], ['Proveedor', d.proveedor.trim()], ['Comprobante', d.comprobante], ['Número', d.nro],
     ['Condición', d.condicion + (d.dias ? ' a ' + d.dias + ' días' : '')], ['Moneda', d.moneda + (d.tc ? ' · TC ' + miles(d.tc) : '')]];
+  if (d.pago) datos.push(['Pago', 'Ya está pagada · ' + d.pago.medio + (d.pago.nro ? ' ' + d.pago.nro : '')]);
   return {
-    titulo: 'Revisá la compra', datos: datos, lineas: detalle, avisos: avisos, foto: d.foto && estado.foto && estado.foto.id === d.foto.id ? estado.foto.base64 : '',
+    titulo: 'Revisá la compra', datos: datos, lineas: detalle, avisos: avisos, foto: fotoDe(d),
     total: 'TOTAL ' + monto(total, d.moneda) + ' — compará con el papel',
-    boton: '✅ El total coincide: guardar'
+    boton: d.pago ? '✅ El total coincide: guardar compra y pago' : '✅ El total coincide: guardar'
   };
 }
 
 function vaciarCompra() {
   $('c-fecha').value = estado.listas ? estado.listas.hoy : hoyLocal();
-  ['c-proveedor', 'c-nro', 'c-dias', 'c-tc'].forEach(function (id) { $(id).value = ''; });
+  ['c-proveedor', 'c-nro', 'c-dias', 'c-tc', 'c-pagonro'].forEach(function (id) { $(id).value = ''; });
+  $('c-pagada').setAttribute('aria-pressed', 'false');
+  elegir('c-medio', '');
   elegir('c-comprobante', 'Factura');
   elegir('c-condicion', '');
   elegir('c-moneda', 'Gs');
   $('c-lineas').textContent = '';
-  quitarFoto();
+  quitarFoto('c');
   limpiarErrores($('p-compra'));
   mostrarErrores('c-errores', []);
   nuevaLinea('compra');
 }
 
-/* ===================== Foto de la factura ===================== */
-function pintarFoto(mensaje) {
-  var f = estado.foto;
-  $('c-foto-vista').hidden = !f;
-  $('c-foto-quitar').hidden = !f;
-  if (f) $('c-foto-vista').src = 'data:image/jpeg;base64,' + f.base64;
-  else $('c-foto-vista').removeAttribute('src');
+/* ===================== Fotos ===================== */
+/* Hay una foto por formulario: "c" (compra, obligatoria) y "g" (pago, opcional) */
+function fotoPorId(id) {
+  for (var k in estado.fotos) if (estado.fotos[k] && estado.fotos[k].id === id) return estado.fotos[k];
+  return null;
+}
+function fotoDe(d) { var f = d.foto ? fotoPorId(d.foto.id) : null; return f ? f.base64 : ''; }
+function pintarFoto(p, mensaje) {
+  var f = estado.fotos[p];
+  $(p + '-foto-vista').hidden = !f;
+  $(p + '-foto-quitar').hidden = !f;
+  if (f) $(p + '-foto-vista').src = 'data:image/jpeg;base64,' + f.base64;
+  else $(p + '-foto-vista').removeAttribute('src');
   var texto = '';
   if (f && f.subida === 'ok') texto = '✅ Foto lista y subida (' + miles(f.kb, 0) + ' KB). Revisá que se lea bien.';
   else if (f && f.subida === 'error') texto = '⚠️ No se pudo subir todavía (' + f.motivo + ') Se reintenta al guardar.';
   else if (f) texto = '⬆️ Subiendo la foto… podés seguir completando.';
-  $('c-foto-estado').textContent = mensaje || texto;
+  $(p + '-foto-estado').textContent = mensaje || texto;
 }
+function repintarFoto(f) { for (var k in estado.fotos) if (estado.fotos[k] === f) pintarFoto(k); }
 /* Sube la foto en segundo plano; "listo" se llama cuando termina (bien o mal) */
 function subirFoto(f, listo) {
   if (f.subida === 'ok') { if (listo) listo(true); return; }
   if (listo) f.esperan.push(listo);
   if (f.subida === 'subiendo') return;
   f.subida = 'subiendo';
-  if (estado.foto === f) pintarFoto();
+  repintarFoto(f);
   var terminar = function (bien, motivo, respuesta) {
     f.subida = bien ? 'ok' : 'error';
     f.motivo = motivo || '';
-    if (estado.foto === f) pintarFoto();
+    repintarFoto(f);
     var cola = f.esperan;
     f.esperan = [];
     cola.forEach(function (x) { x(bien, motivo, respuesta); });
@@ -1018,25 +1175,25 @@ function subirFoto(f, listo) {
     else terminar(false, mensajeDe(r), r);
   }, function () { terminar(false, 'Sin conexión.'); });
 }
-function quitarFoto() {
-  estado.foto = null;
-  estado.preparandoFoto = false;
-  estado.numeroFoto = (estado.numeroFoto || 0) + 1;
-  $('c-foto-camara').value = '';
-  $('c-foto-archivo').value = '';
-  pintarFoto();
+function quitarFoto(p) {
+  estado.fotos[p] = null;
+  estado.preparando[p] = false;
+  estado.numeroFoto[p]++;
+  $(p + '-foto-camara').value = '';
+  $(p + '-foto-archivo').value = '';
+  pintarFoto(p);
 }
 /* La foto se achica en el equipo (lado mayor 1600 px, JPEG) antes de enviarla */
-function prepararFoto(archivo) {
+function prepararFoto(p, archivo) {
   if (!archivo) return;
-  quitarFoto();
-  var numero = estado.numeroFoto;
-  estado.preparandoFoto = true;
-  pintarFoto('⏳ Preparando la foto…');
+  quitarFoto(p);
+  var numero = estado.numeroFoto[p];
+  estado.preparando[p] = true;
+  pintarFoto(p, '⏳ Preparando la foto…');
   var fallar = function () {
-    if (numero !== estado.numeroFoto) return;
-    estado.preparandoFoto = false;
-    pintarFoto('❌ No se pudo leer ese archivo. Sacá la foto de nuevo o elegí una imagen.');
+    if (numero !== estado.numeroFoto[p]) return;
+    estado.preparando[p] = false;
+    pintarFoto(p, '❌ No se pudo leer ese archivo. Sacá la foto de nuevo o elegí una imagen.');
   };
   var lector = new FileReader();
   lector.onerror = fallar;
@@ -1044,7 +1201,7 @@ function prepararFoto(archivo) {
     var img = new Image();
     img.onerror = fallar;
     img.onload = function () {
-      if (numero !== estado.numeroFoto) return;                // ya se eligió otra
+      if (numero !== estado.numeroFoto[p]) return;             // ya se eligió otra
       var escala = Math.min(1, 1600 / Math.max(img.width, img.height));
       var lienzo = document.createElement('canvas');
       lienzo.width = Math.max(1, Math.round(img.width * escala));
@@ -1056,12 +1213,13 @@ function prepararFoto(archivo) {
       var url = lienzo.toDataURL('image/jpeg', 0.75);
       if (url.length > 1500000) url = lienzo.toDataURL('image/jpeg', 0.55);
       var base64 = url.substring(url.indexOf(',') + 1);
-      estado.foto = { id: nuevoId(), base64: base64, kb: base64.length * 0.75 / 1024, subida: 'pendiente', motivo: '', esperan: [] };
-      estado.preparandoFoto = false;
-      $('p-compra').querySelector('[data-campo="foto"]').classList.remove('malo');
-      $('p-compra').querySelector('[data-campo="foto"] .error').textContent = '';
-      pintarFoto();
-      subirFoto(estado.foto);
+      var f = estado.fotos[p] = { id: nuevoId(), base64: base64, kb: base64.length * 0.75 / 1024, subida: 'pendiente', motivo: '', esperan: [] };
+      estado.preparando[p] = false;
+      var campo = $(p + '-foto-vista').closest('.campo');
+      campo.classList.remove('malo');
+      campo.querySelector('.error').textContent = '';
+      pintarFoto(p);
+      subirFoto(f);
     };
     img.src = lector.result;
   };
@@ -1160,6 +1318,295 @@ function vaciarSalida() {
   nuevaLinea('salida');
 }
 
+/* ===================== Cuentas por pagar y pago ===================== */
+/* Las facturas con saldo se piden al entrar; no se guardan en el equipo */
+function cargarCuentas() {
+  if (!estado.pin) return;
+  $('g-estado').hidden = false;
+  $('g-estado').textContent = '⏳ Buscando las facturas con saldo…';
+  llamar({ accion: 'cuentas' }, function (r) {
+    if (!r.ok) {
+      if (esDePin(r.error)) { pedirPin(mensajeDe(r)); return; }
+      $('g-estado').textContent = '⚠️ No se pudieron leer las facturas. ' + mensajeDe(r);
+      return;
+    }
+    estado.cuentas = r.facturas;
+    $('g-estado').hidden = true;
+    pintarPago();
+  }, function () { $('g-estado').textContent = '⚠️ Sin conexión. Volvé al inicio y probá de nuevo.'; });
+}
+function facturasDe(proveedor) { return (estado.cuentas || []).filter(function (f) { return f.proveedor === proveedor; }); }
+function facturaDe(proveedor, nro) { return facturasDe(proveedor).filter(function (f) { return f.nro === nro; })[0] || null; }
+function sumaPorMoneda(facturas, filtro) {
+  var s = {};
+  facturas.forEach(function (f) { if (!filtro || filtro(f)) s[f.moneda] = (s[f.moneda] || 0) + (f.saldo || 0); });
+  var t = Object.keys(s).map(function (m) { return monto(s[m], m); });
+  return t.length ? t.join(' + ') : monto(0);
+}
+function porProveedor(facturas) {
+  var nombres = [];
+  facturas.forEach(function (f) { if (nombres.indexOf(f.proveedor) < 0) nombres.push(f.proveedor); });
+  return nombres;                              // ya vienen ordenadas por vencimiento
+}
+function vencida(f) { return f.dias !== null && f.dias < 0; }
+function textoFactura(f) {
+  return 'Fecha ' + (dmy(f.fecha) || 'sin fecha') + ' · vence ' + (dmy(f.vence) || 'sin dato') + '\nTotal ' + monto(f.total || 0, f.moneda) +
+    (f.pagado ? ' · pagado ' + monto(f.pagado, f.moneda) : '') + '\nSaldo ' + monto(f.saldo || 0, f.moneda);
+}
+function botonOpcion(titulo, detalle, alTocar, clase) {
+  var b = boton('opcion-pago' + (clase ? ' ' + clase : ''), undefined, alTocar);
+  b.appendChild(crear('strong', '', titulo));
+  b.appendChild(crear('span', '', detalle));
+  return b;
+}
+/* Lo que se propone pagar de una factura, en la moneda del pago */
+function montoPropuesto(f) {
+  var moneda = elegido('g-moneda'), tc = leerNumero($('g-tc').value), v = f.saldo;
+  if (f.moneda !== moneda) {
+    if (!(tc > 0)) return '';
+    v = f.moneda === 'USD' ? Math.round(f.saldo * tc) : Math.round(f.saldo / tc * 100) / 100;
+  }
+  return miles(v, 2);
+}
+function pintarPago() {
+  var p = estado.pago, lista = $('g-proveedores'), cont = $('g-facturas');
+  if (p.proveedor && estado.cuentas && !facturasDe(p.proveedor).length) { p.proveedor = ''; p.facturas = {}; }
+  $('g-formulario').hidden = !p.proveedor || !estado.cuentas;
+  lista.textContent = '';
+  cont.textContent = '';
+  if (!estado.cuentas) return;
+  if (!p.proveedor) {
+    var nombres = porProveedor(estado.cuentas);
+    if (!nombres.length) lista.appendChild(crear('p', 'texto-grande', 'No hay facturas con saldo pendiente.'));
+    else lista.appendChild(crear('h2', '', '¿A quién le pagaste?'));
+    nombres.forEach(function (n) {
+      var fs = facturasDe(n);
+      var b = botonOpcion(n.trim(), fs.length + ' factura(s) · se debe ' + sumaPorMoneda(fs), function () { elegirDeudor(n); },
+        fs.some(vencida) ? 'vencida' : '');
+      b.setAttribute('data-valor', n);
+      lista.appendChild(b);
+    });
+    return;
+  }
+  pintarElegir($('g-proveedor-btn'), p.proveedor.trim(), 'tocá para cambiar', '');
+  Object.keys(p.facturas).forEach(function (n) { if (!facturaDe(p.proveedor, n)) delete p.facturas[n]; });
+  facturasDe(p.proveedor).forEach(function (f) {
+    var sel = p.facturas[f.nro];
+    var b = botonOpcion(f.nro, textoFactura(f), function () {
+      if (p.facturas[f.nro]) delete p.facturas[f.nro];
+      else {
+        if (!Object.keys(p.facturas).length) elegir('g-moneda', f.moneda);
+        p.facturas[f.nro] = { monto: '', tocado: false };
+      }
+      var campo = $('p-pago').querySelector('[data-campo="facturas"]');
+      campo.classList.remove('malo');
+      campo.querySelector('.error').textContent = '';
+      pintarPago();
+    }, vencida(f) ? 'vencida' : '');
+    b.setAttribute('data-valor', f.nro);
+    b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+    cont.appendChild(b);
+    if (!sel) return;
+    var caja = crear('div', 'detalle campo');
+    caja.setAttribute('data-campo', 'monto:' + f.nro);
+    var etq = crear('label', '', 'Monto que pagás de esta factura');
+    var entrada = crear('input', 'g-monto');
+    entrada.type = 'text';
+    entrada.id = 'g-monto-' + Object.keys(p.facturas).indexOf(f.nro);
+    entrada.setAttribute('inputmode', 'decimal');
+    entrada.setAttribute('autocomplete', 'off');
+    entrada.setAttribute('data-factura', f.nro);
+    etq.setAttribute('for', entrada.id);
+    if (!sel.tocado) sel.monto = montoPropuesto(f);
+    entrada.value = sel.monto;
+    var ayuda = crear('div', 'ayuda', eco(sel.monto));
+    entrada.addEventListener('input', function () { sel.monto = entrada.value; sel.tocado = true; ayuda.textContent = eco(entrada.value); totalPago(); });
+    [etq, entrada, ayuda, crear('div', 'error')].forEach(function (x) { caja.appendChild(x); });
+    cont.appendChild(caja);
+  });
+  totalPago();
+}
+function elegirDeudor(nombre) {
+  estado.pago = { proveedor: nombre, facturas: {} };
+  $('g-fecha').value = $('g-fecha').value || hoyLocal();
+  pintarPago();
+  window.scrollTo(0, 0);
+}
+/* Campos que dependen de lo elegido, y el total */
+function totalPago() {
+  var p = estado.pago, moneda = elegido('g-moneda'), efectivo = elegido('g-medio') === 'Efectivo';
+  $('g-nro-campo').hidden = efectivo;
+  $('g-efectivo').hidden = !efectivo;
+  var otra = Object.keys(p.facturas).some(function (n) { var f = facturaDe(p.proveedor, n); return f && f.moneda !== moneda; });
+  $('g-tc-campo').hidden = !otra;
+  $('g-tc-campo').querySelector('.ayuda').textContent = eco($('g-tc').value);
+  var total = 0;
+  Object.keys(p.facturas).forEach(function (n) { var v = leerNumero(p.facturas[n].monto); if (v > 0) total += v; });
+  $('g-total').textContent = 'Total del pago: ' + monto(total, moneda || 'Gs');
+}
+function leerPago() {
+  var s = $('p-pago'), e = [], p = estado.pago, moneda = elegido('g-moneda');
+  limpiarErrores(s);
+  var d = {
+    fecha: $('g-fecha').value, proveedor: p.proveedor, medio: elegido('g-medio'), nro: '', moneda: moneda,
+    nota: $('g-nota').value.trim(), lineas: []
+  };
+  if (!p.proveedor) e.push('Elegí el proveedor');
+  var numeros = Object.keys(p.facturas);
+  if (!numeros.length) marcar(s, 'facturas', 'Tocá la factura que pagaste', e);
+  numeros.forEach(function (n) {
+    var v = leerNumero(p.facturas[n].monto);
+    if (!(v > 0)) marcar(s, 'monto:' + n, 'Factura ' + n + ': falta el monto', e);
+    d.lineas.push({ factura: n, monto: v });
+  });
+  if (!d.fecha) marcar(s, 'fecha', 'Elegí la fecha', e);
+  if (!d.medio) marcar(s, 'medio', 'Elegí el medio de pago', e);
+  if (d.medio !== 'Efectivo') {
+    d.nro = $('g-nro').value.trim();
+    if (d.medio && !d.nro) marcar(s, 'nro', 'Falta el número de comprobante', e);
+  }
+  if (!moneda) marcar(s, 'moneda', 'Elegí la moneda', e);
+  if (!$('g-tc-campo').hidden) {
+    var tc = leerNumero($('g-tc').value);
+    if (!(tc > 0)) marcar(s, 'tc', 'Falta el tipo de cambio', e);
+    else d.tc = tc;
+  }
+  if (estado.preparando.g) marcar(s, 'foto', 'Esperá: se está preparando la foto', e);
+  else if (estado.fotos.g) d.foto = { id: estado.fotos.g.id };
+  mostrarErrores('g-errores', e);
+  return e.length ? null : d;
+}
+function revisionPago(d) {
+  var avisos = avisosFecha(d.fecha), total = 0;
+  var detalle = d.lineas.map(function (l, i) {
+    var f = facturaDe(d.proveedor, l.factura), texto = 'Pagás ' + monto(l.monto, d.moneda);
+    total += l.monto;
+    if (f) {
+      var aplicado = f.moneda === d.moneda ? l.monto : (f.moneda === 'USD' ? l.monto / d.tc : l.monto * d.tc);
+      var queda = f.saldo - aplicado;
+      texto += ' · saldo ' + monto(f.saldo, f.moneda) + ' → ' + monto(Math.max(0, queda), f.moneda);
+      if (queda < (f.moneda === 'USD' ? -0.005 : -0.5)) avisos.push({ codigo: 'saldo:' + i, texto: 'El pago de ' + l.factura + ' supera su saldo' });
+    }
+    return [l.factura, texto];
+  });
+  var datos = [['Fecha', dmy(d.fecha)], ['Proveedor', d.proveedor.trim()], ['Medio', d.medio],
+    ['Comprobante', d.nro || 'lo pone la app'], ['Moneda', d.moneda + (d.tc ? ' · TC ' + miles(d.tc) : '')]];
+  if (d.nota) datos.push(['Nota', d.nota]);
+  return {
+    titulo: 'Revisá el pago', datos: datos, lineas: detalle, avisos: avisos, foto: fotoDe(d),
+    total: 'TOTAL ' + monto(total, d.moneda) + ' — compará con el comprobante', boton: '✅ El total coincide: guardar pago'
+  };
+}
+function vaciarPago() {
+  estado.pago = { proveedor: '', facturas: {} };
+  estado.cuentas = null;                          // los saldos cambiaron
+  ['g-nro', 'g-tc', 'g-nota'].forEach(function (id) { $(id).value = ''; });
+  $('g-fecha').value = estado.listas ? estado.listas.hoy : hoyLocal();
+  elegir('g-medio', '');
+  elegir('g-moneda', 'Gs');
+  quitarFoto('g');
+  limpiarErrores($('p-pago'));
+  mostrarErrores('g-errores', []);
+  pintarPago();
+}
+
+/* ===================== Resumen ===================== */
+function cargarResumen() {
+  if (!estado.pin) return;
+  var aviso = $('m-estado');
+  aviso.hidden = false;
+  aviso.textContent = '⏳ Leyendo la planilla… puede tardar unos segundos';
+  $('m-actualizar').disabled = true;
+  llamar({ accion: 'resumen' }, function (r) {
+    $('m-actualizar').disabled = false;
+    if (!r.ok) {
+      if (esDePin(r.error)) { pedirPin(mensajeDe(r)); return; }
+      aviso.textContent = '⚠️ No se pudo leer el resumen. ' + mensajeDe(r);
+      return;
+    }
+    aviso.hidden = true;
+    estado.resumen = r;
+    estado.resumen.leido = Date.now();
+    pintarResumen();
+  }, function () {
+    $('m-actualizar').disabled = false;
+    aviso.textContent = '⚠️ Sin conexión.' + (estado.resumen ? ' Se muestra lo último que se leyó.' : '');
+  });
+}
+function cifra(titulo, valor, mala) {
+  var c = crear('div', 'cifra' + (mala ? ' mal' : ''));
+  c.appendChild(crear('span', '', titulo));
+  c.appendChild(crear('strong', '', valor));
+  return c;
+}
+function pintarResumen() {
+  var r = estado.resumen, cont = $('m-contenido');
+  cont.textContent = '';
+  if (!r) return;
+  var agregar = function (x) { cont.appendChild(x); return x; };
+  var abrir = function (clave) { estado.abierto[clave] = !estado.abierto[clave]; pintarResumen(); };
+  agregar(crear('p', 'mini', 'Leído el ' + fechaHora(r.leido)));
+
+  agregar(crear('h2', '', 'Cuentas por pagar'));
+  var cifras = agregar(crear('div', 'cifras'));
+  var hayVencidas = r.facturas.some(vencida);
+  cifras.appendChild(cifra('Total pendiente · ' + r.facturas.length + ' factura(s)', sumaPorMoneda(r.facturas)));
+  cifras.appendChild(cifra('Vencido', sumaPorMoneda(r.facturas, vencida), hayVencidas));
+  cifras.appendChild(cifra('Vence en 7 días o menos', sumaPorMoneda(r.facturas, function (f) { return f.dias !== null && f.dias >= 0 && f.dias <= 7; })));
+  porProveedor(r.facturas).forEach(function (n) {
+    var fs = r.facturas.filter(function (f) { return f.proveedor === n; }), clave = 'p:' + n;
+    var b = agregar(botonOpcion(n.trim() || '(sin proveedor)', sumaPorMoneda(fs) + ' · ' + fs.length + ' factura(s)', function () { abrir(clave); },
+      fs.some(vencida) ? 'vencida' : ''));
+    b.setAttribute('data-valor', n);
+    b.setAttribute('aria-expanded', estado.abierto[clave] ? 'true' : 'false');
+    if (!estado.abierto[clave]) return;
+    var d = agregar(crear('div', 'detalle'));
+    fs.forEach(function (f) {
+      var caja = crear('div', 'linea');
+      caja.appendChild(crear('strong', '', f.nro));
+      var t = crear('div', '', textoFactura(f) + '\n' + f.estado);
+      t.style.whiteSpace = 'pre-line';
+      caja.appendChild(t);
+      caja.appendChild(boton('btn btn-chico', '💰 Pagar', function () {
+        estado.pago = { proveedor: n, facturas: {} };
+        estado.pago.facturas[f.nro] = { monto: '', tocado: false };
+        elegir('g-moneda', f.moneda);
+        $('g-fecha').value = $('g-fecha').value || hoyLocal();
+        estado.cuentas = r.facturas;
+        abrirModulo('pago');
+      }));
+      d.appendChild(caja);
+    });
+  });
+
+  agregar(crear('h2', '', 'Stock'));
+  agregar(crear('div', 'cifras')).appendChild(cifra('Valor total del stock', monto(r.total)));
+  r.rubros.forEach(function (x) {
+    var clave = 'r:' + x.nombre;
+    var b = agregar(botonOpcion((ICONOS[x.nombre] || '📦') + ' ' + x.nombre, monto(x.valor) + ' · ' + x.productos.length + ' producto(s) con stock',
+      function () { abrir(clave); }));
+    b.setAttribute('data-valor', x.nombre);
+    b.setAttribute('aria-expanded', estado.abierto[clave] ? 'true' : 'false');
+    if (!estado.abierto[clave]) return;
+    var d = agregar(crear('div', 'detalle'));
+    if (!x.productos.length) d.appendChild(crear('p', '', 'Sin productos con stock.'));
+    x.productos.forEach(function (p) {
+      var caja = crear('div', 'linea');
+      caja.appendChild(crear('strong', '', p.clave));
+      caja.appendChild(crear('div', '', miles(p.stock, 4) + ' ' + p.unidad + ' · costo ' + (p.costo ? monto(p.costo) : 'sin dato') +
+        (p.valor !== null ? ' · valor ' + monto(p.valor) : '')));
+      d.appendChild(caja);
+    });
+  });
+
+  agregar(crear('h2', '', 'Avisos de la planilla'));
+  if (!r.avisos.length) agregar(crear('p', 'texto-grande', '✅ Sin avisos.'));
+  r.avisos.forEach(function (a) {
+    var caja = agregar(crear('div', 'caja caja-aviso'));
+    caja.textContent = a.hoja + ': ' + a.texto;
+  });
+}
+
 /* Cuando llegan las listas se repinta todo, sin perder lo elegido */
 function actualizarFormularios() {
   var l = estado.listas;
@@ -1171,19 +1618,28 @@ function actualizarFormularios() {
   }
   lineasDe('s-lineas').forEach(pintarEquipos);
   $('c-revisar').disabled = $('s-revisar').disabled = !l;
+  // Pagos y resumen aparecen solo si el servidor los conoce
+  var conPagos = !!(l && l.medios);
+  $('btn-ir-resumen').hidden = !conPagos;
+  if ($('btn-ir-pago')) $('btn-ir-pago').hidden = !conPagos;
   pintarCompra();
   pintarSalida();
   pintarSelector();
 }
 
 /* ===================== Módulos del menú =====================
-   Para sumar "Registrar pago" o "Conciliación": agregar acá una entrada y su sección. */
+   Para sumar "Conciliación": agregar acá una entrada y su sección. */
 var MODULOS = {
   compra: { icono: '🧾', titulo: 'Cargar compra', pantalla: 'p-compra', leer: leerCompra, revision: revisionCompra, vaciar: vaciarCompra, otra: 'Cargar otra compra' },
-  salida: { icono: '📤', titulo: 'Cargar salida', pantalla: 'p-salida', leer: leerSalida, revision: revisionSalida, vaciar: vaciarSalida, otra: 'Cargar otra salida' }
+  salida: { icono: '📤', titulo: 'Cargar salida', pantalla: 'p-salida', leer: leerSalida, revision: revisionSalida, vaciar: vaciarSalida, otra: 'Cargar otra salida' },
+  pago: { icono: '💰', titulo: 'Registrar pago', pantalla: 'p-pago', leer: leerPago, revision: revisionPago, vaciar: vaciarPago, otra: 'Registrar otro pago',
+    alAbrir: function () { if (estado.cuentas) { $('g-estado').hidden = true; pintarPago(); } else { pintarPago(); cargarCuentas(); } } }
 };
 
-function abrirModulo(tipo) { mostrar(MODULOS[tipo].pantalla); }
+function abrirModulo(tipo) {
+  mostrar(MODULOS[tipo].pantalla);
+  if (MODULOS[tipo].alAbrir) MODULOS[tipo].alAbrir();
+}
 
 function pantallaRevision(tipo, datos) {
   var r = MODULOS[tipo].revision(datos);
@@ -1243,8 +1699,8 @@ function ocupado(si, queHace) {
 
 function enviar(tipo, datos, confirmar, aceptadas) {
   if (estado.enviando) return;                                 // un solo envío a la vez
-  var foto = estado.foto;
-  if (datos.foto && foto && foto.id === datos.foto.id && foto.subida !== 'ok') {
+  var foto = datos.foto ? fotoPorId(datos.foto.id) : null;
+  if (foto && foto.subida !== 'ok') {
     ocupado(true, 'Subiendo la foto…');
     subirFoto(foto, function (bien, motivo, r) {
       ocupado(false);
@@ -1309,6 +1765,7 @@ function responder(tipo, datos, envio, huella, r) {
   if (r.ok && r.estado === 'guardado') {
     var filas = r.filas.map(function (f) { return f.hoja + ' fila ' + f.fila; }).join('\n');
     var marca = tipo === 'compra' && datos.comprobante !== 'Factura' ? '\nQuedó marcado REVISAR ADMIN.' : '';
+    if (r.comprobante) marca += '\nComprobante del pago: ' + r.comprobante;
     terminar(tipo);
     resultado('', '✅', 'Guardado', filas + marca, [otra, inicio], r.alertas || [], 'Se guardó con estos avisos:');
     return;
@@ -1335,9 +1792,10 @@ function responder(tipo, datos, envio, huella, r) {
     return;
   }
   // La foto no estaba en el servidor: se vuelve a subir y se reintenta una sola vez
-  if (r.ok && r.estado === 'rechazado' && r.falta === 'foto' && estado.foto && datos.foto && estado.foto.id === datos.foto.id && !estado.foto.reintentada) {
-    estado.foto.reintentada = true;
-    estado.foto.subida = 'pendiente';
+  var fotoPerdida = r.ok && r.estado === 'rechazado' && r.falta === 'foto' && datos.foto ? fotoPorId(datos.foto.id) : null;
+  if (fotoPerdida && !fotoPerdida.reintentada) {
+    fotoPerdida.reintentada = true;
+    fotoPerdida.subida = 'pendiente';
     enviar(tipo, datos, confirmar, aceptadas);
     return;
   }
@@ -1371,8 +1829,12 @@ function responder(tipo, datos, envio, huella, r) {
 function mostrarPendiente(p) {
   var d = p.datos, ls = d.lineas || [d];
   $('pend-detalle').textContent = p.tipo === 'compra'
-    ? 'Compra del ' + dmy(d.fecha) + ' · ' + d.proveedor + ' · ' + d.comprobante + ' ' + d.nro + ' · ' + ls.length + ' producto(s)'
-    : 'Salida del ' + dmy(d.fecha) + ' · ' + ls.map(function (l) { return l.producto + ' · ' + miles(l.cantidad, 4); }).join(' / ');
+    ? 'Compra del ' + dmy(d.fecha) + ' · ' + d.proveedor + ' · ' + d.comprobante + ' ' + d.nro + ' · ' + ls.length + ' producto(s)' +
+      (d.pago ? ' · con pago' : '')
+    : p.tipo === 'pago'
+      ? 'Pago del ' + dmy(d.fecha) + ' a ' + d.proveedor + ' · ' + d.medio + ' ' + d.nro + ' · ' +
+        ls.map(function (l) { return l.factura + ' · ' + monto(l.monto, d.moneda); }).join(' / ')
+      : 'Salida del ' + dmy(d.fecha) + ' · ' + ls.map(function (l) { return l.producto + ' · ' + miles(l.cantidad, 4); }).join(' / ');
   $('pend-descartar').textContent = 'Descartar';
   mostrar('p-pendiente');
 }
@@ -1391,6 +1853,7 @@ function entrar() {
     var m = MODULOS[tipo];
     var b = boton('btn btn-home' + (tipo === 'salida' ? ' btn-gris' : ''), undefined, function () { abrirModulo(tipo); });
     b.id = 'btn-ir-' + tipo;
+    b.hidden = tipo === 'pago';                  // aparece cuando el servidor confirma que sabe de pagos
     var ico = crear('span', 'ico', m.icono);
     ico.setAttribute('aria-hidden', 'true');
     b.appendChild(ico);
@@ -1441,7 +1904,7 @@ function entrar() {
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') cerrarSelector(); });
 
   /* Compra */
-  ['c-comprobante', 'c-condicion', 'c-moneda'].forEach(function (id) {
+  ['c-comprobante', 'c-condicion', 'c-moneda', 'c-medio'].forEach(function (id) {
     $(id).addEventListener('click', function (ev) {
       var b = ev.target.closest('button');
       if (!b) return;
@@ -1476,13 +1939,43 @@ function entrar() {
   $('c-agregar').addEventListener('click', function () { agregarYElegir('compra'); });
   $('c-limpiar').addEventListener('click', function () { delete estado.envio.compra; vaciarCompra(); window.scrollTo(0, 0); });
 
-  /* Foto */
-  $('c-foto-sacar').addEventListener('click', function () { $('c-foto-camara').click(); });
-  $('c-foto-elegir').addEventListener('click', function () { $('c-foto-archivo').click(); });
-  ['c-foto-camara', 'c-foto-archivo'].forEach(function (id) {
-    $(id).addEventListener('change', function () { if (this.files && this.files[0]) prepararFoto(this.files[0]); });
+  /* Fotos */
+  ['c', 'g'].forEach(function (p) {
+    $(p + '-foto-sacar').addEventListener('click', function () { $(p + '-foto-camara').click(); });
+    $(p + '-foto-elegir').addEventListener('click', function () { $(p + '-foto-archivo').click(); });
+    [p + '-foto-camara', p + '-foto-archivo'].forEach(function (id) {
+      $(id).addEventListener('change', function () { if (this.files && this.files[0]) prepararFoto(p, this.files[0]); });
+    });
+    $(p + '-foto-quitar').addEventListener('click', function () { quitarFoto(p); });
   });
-  $('c-foto-quitar').addEventListener('click', quitarFoto);
+
+  /* Compra ya pagada */
+  $('c-pagada').addEventListener('click', function () {
+    this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    pintarCompra();
+  });
+
+  /* Pago */
+  ['g-medio', 'g-moneda'].forEach(function (id) {
+    $(id).addEventListener('click', function (ev) {
+      var b = ev.target.closest('button');
+      if (!b) return;
+      elegir(id, b.getAttribute('data-valor'));
+      var campo = $(id).closest('.campo');
+      campo.classList.remove('malo');
+      campo.querySelector('.error').textContent = '';
+      if (id === 'g-moneda') pintarPago(); else totalPago();
+    });
+  });
+  $('g-tc').addEventListener('input', totalPago);
+  $('g-tc').addEventListener('change', function () { pintarPago(); });
+  $('g-proveedor-btn').addEventListener('click', function () { estado.pago = { proveedor: '', facturas: {} }; pintarPago(); });
+  $('g-revisar').addEventListener('click', function () { var d = leerPago(); if (d) pantallaRevision('pago', d); });
+  $('g-limpiar').addEventListener('click', function () { delete estado.envio.pago; vaciarPago(); cargarCuentas(); window.scrollTo(0, 0); });
+
+  /* Resumen */
+  $('btn-ir-resumen').addEventListener('click', function () { mostrar('p-resumen'); pintarResumen(); cargarResumen(); });
+  $('m-actualizar').addEventListener('click', cargarResumen);
 
   /* Salida */
   $('p-salida').addEventListener('input', pintarSalida);
@@ -1520,6 +2013,7 @@ function entrar() {
 
   vaciarCompra();
   vaciarSalida();
+  vaciarPago();
   actualizarFormularios();
   $('datos-equipo').textContent = 'Equipo ' + estado.equipo + ' · versión ' + VERSION_PAGINA;
   if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(URL_SERVICIO)) {
