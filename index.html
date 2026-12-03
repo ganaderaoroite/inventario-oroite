@@ -106,6 +106,7 @@
   /* Foto */
   .foto-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 3px solid transparent; border-radius: 14px; }
   .foto-botones .btn { margin: 0; font-size: 20px; }
+  .foto-botones .ancho { grid-column: 1 / -1; }
   .foto-vista { display: block; max-width: 100%; max-height: 320px; margin: 10px auto; border: 3px solid var(--verde); border-radius: 12px; }
 
   /* Lista a pantalla completa */
@@ -313,12 +314,16 @@
           </div>
           <div class="error" role="alert"></div>
         </div>
+        <div class="campo" data-campo="cuenta" id="c-cuenta-campo" hidden>
+          <span class="etiqueta" id="c-cuenta-etq">Cuenta o caja</span>
+          <div class="segmento medios" id="c-cuenta" role="group" aria-labelledby="c-cuenta-etq"></div>
+          <div class="error" role="alert"></div>
+        </div>
         <div class="campo" data-campo="pagonro" id="c-pagonro-campo">
-          <label for="c-pagonro">Número de comprobante del pago</label>
+          <label for="c-pagonro">Número de comprobante del libro banco <span class="opc">(también en efectivo)</span></label>
           <input type="text" id="c-pagonro" maxlength="40" autocomplete="off" spellcheck="false">
           <div class="error" role="alert"></div>
         </div>
-        <p class="ayuda" id="c-efectivo" hidden>En efectivo la app pone el número (EF-001, EF-002…).</p>
       </div>
     </div>
 
@@ -387,12 +392,16 @@
         </div>
         <div class="error" role="alert"></div>
       </div>
+      <div class="campo" data-campo="cuenta" id="g-cuenta-campo" hidden>
+        <span class="etiqueta" id="g-cuenta-etq">Cuenta o caja</span>
+        <div class="segmento medios" id="g-cuenta" role="group" aria-labelledby="g-cuenta-etq"></div>
+        <div class="error" role="alert"></div>
+      </div>
       <div class="campo" data-campo="nro" id="g-nro-campo">
-        <label for="g-nro">Número de comprobante</label>
+        <label for="g-nro">Número de comprobante del libro banco <span class="opc">(también en efectivo)</span></label>
         <input type="text" id="g-nro" maxlength="40" autocomplete="off" spellcheck="false">
         <div class="error" role="alert"></div>
       </div>
-      <p class="ayuda" id="g-efectivo" hidden>En efectivo la app pone el número (EF-001, EF-002…).</p>
       <div class="dos">
         <div class="campo" data-campo="moneda">
           <span class="etiqueta" id="g-moneda-etq">Moneda del pago</span>
@@ -431,6 +440,162 @@
       <button type="button" class="btn" id="g-revisar">Revisar ▶</button>
       <button type="button" class="btn btn-sec btn-chico" id="g-limpiar">🗑 Vaciar el formulario</button>
     </div>
+    <button type="button" class="btn btn-sec" data-accion="inicio">◀ Volver al inicio</button>
+  </section>
+
+  <!-- Compras y gastos sin stock (etapa 2): solo se ven si la planilla tiene la ampliación (listas.sinStock.disponible) -->
+  <section id="p-sinstock" class="pantalla" hidden>
+    <h1>📋 Compra o gasto sin stock</h1>
+    <p class="ayuda">Para animales, maquinarias, obras, servicios y otros gastos que no entran al stock. No mueve el inventario ni registra pagos.</p>
+    <div class="caja caja-aviso" id="x-aviso" hidden></div>
+    <div class="campo" data-campo="fecha">
+      <label for="x-fecha">Fecha</label>
+      <input type="date" id="x-fecha">
+      <div class="error" role="alert"></div>
+    </div>
+    <div class="campo" data-campo="proveedor">
+      <span class="etiqueta">Proveedor</span>
+      <input type="hidden" id="x-proveedor">
+      <button type="button" class="elegir" id="x-proveedor-btn"></button>
+      <div class="error" role="alert"></div>
+    </div>
+    <div class="campo" data-campo="comprobante">
+      <span class="etiqueta" id="x-comprobante-etq">Tipo de documento</span>
+      <div class="segmento" id="x-comprobante" role="group" aria-labelledby="x-comprobante-etq">
+        <button type="button" data-valor="Factura">Factura</button>
+        <button type="button" data-valor="Ticket">Ticket</button>
+        <button type="button" data-valor="Recibo">Recibo</button>
+        <button type="button" data-valor="Otro">Otro</button>
+      </div>
+      <div class="error" role="alert"></div>
+    </div>
+    <div class="campo" data-campo="nro">
+      <label for="x-nro" id="x-nro-etq">Nro de factura</label>
+      <div class="con-boton">
+        <input type="text" id="x-nro" autocomplete="off" spellcheck="false">
+        <button type="button" class="chip" id="x-sn" hidden>S/N</button>
+      </div>
+      <div class="ayuda" id="x-nro-ayuda"></div>
+      <div class="error" role="alert"></div>
+    </div>
+    <div class="campo" data-campo="categoria">
+      <span class="etiqueta" id="x-categoria-etq">Categoría</span>
+      <div class="equipos" id="x-categoria" role="group" aria-labelledby="x-categoria-etq"></div>
+      <div class="error" role="alert"></div>
+    </div>
+    <div class="campo" data-campo="naturaleza" id="x-naturaleza-campo" hidden>
+      <span class="etiqueta" id="x-naturaleza-etq">Naturaleza</span>
+      <div class="equipos" id="x-naturaleza" role="group" aria-labelledby="x-naturaleza-etq"></div>
+      <div class="ayuda">Esta categoría puede ser inversión o gasto: elegí cuál es. No se elige sola.</div>
+      <div class="error" role="alert"></div>
+    </div>
+    <div class="info" id="x-naturaleza-fija" hidden></div>
+    <div class="campo" data-campo="descripcion">
+      <label for="x-descripcion">Descripción <span class="opc">(qué se compró o pagó)</span></label>
+      <input type="text" id="x-descripcion" maxlength="120" autocomplete="off">
+      <div class="error" role="alert"></div>
+    </div>
+    <div class="dos">
+      <div class="campo" data-campo="moneda">
+        <span class="etiqueta" id="x-moneda-etq">Moneda</span>
+        <div class="segmento" id="x-moneda" role="group" aria-labelledby="x-moneda-etq">
+          <button type="button" data-valor="Gs">Gs</button>
+          <button type="button" data-valor="USD">USD</button>
+        </div>
+        <div class="error" role="alert"></div>
+      </div>
+      <div class="campo" data-campo="tc" id="x-tc-campo" hidden>
+        <label for="x-tc">Tipo de cambio <span class="opc">(Gs por USD)</span></label>
+        <input type="text" id="x-tc" inputmode="decimal" autocomplete="off">
+        <div class="ayuda"></div>
+        <div class="error" role="alert"></div>
+      </div>
+    </div>
+    <div class="campo" data-campo="importe">
+      <label for="x-importe">Importe total <span class="opc">(el total del papel)</span></label>
+      <input type="text" id="x-importe" inputmode="decimal" autocomplete="off">
+      <div class="ayuda"></div>
+      <div class="error" role="alert"></div>
+    </div>
+    <div class="total" id="x-total" aria-live="polite"></div>
+    <div class="dos">
+      <div class="campo" data-campo="condicion">
+        <span class="etiqueta" id="x-condicion-etq">Condición</span>
+        <div class="segmento" id="x-condicion" role="group" aria-labelledby="x-condicion-etq">
+          <button type="button" data-valor="Contado">Contado</button>
+          <button type="button" data-valor="Crédito">Crédito</button>
+        </div>
+        <div class="error" role="alert"></div>
+      </div>
+      <div class="campo" data-campo="dias" id="x-dias-campo" hidden>
+        <label for="x-dias">Días de crédito</label>
+        <input type="text" id="x-dias" inputmode="numeric" maxlength="3" autocomplete="off">
+        <div class="chips" id="x-dias-chips">
+          <button type="button" class="chip" data-valor="30">30</button>
+          <button type="button" class="chip" data-valor="60">60</button>
+          <button type="button" class="chip" data-valor="90">90</button>
+        </div>
+        <div class="error" role="alert"></div>
+      </div>
+    </div>
+    <div class="campo" data-campo="obs">
+      <label for="x-obs">Observaciones <span class="opc">(opcional)</span></label>
+      <input type="text" id="x-obs" maxlength="200" autocomplete="off">
+      <div class="error" role="alert"></div>
+    </div>
+
+    <div class="campo" data-campo="foto">
+      <span class="etiqueta">Documento <span class="opc" id="x-doc-tope">(foto o PDF de hasta 4 MB)</span></span>
+      <div class="foto-botones">
+        <button type="button" class="btn btn-gris" id="x-foto-sacar">📷 Sacar foto</button>
+        <button type="button" class="btn btn-sec" id="x-foto-elegir">🖼 Elegir imagen</button>
+        <button type="button" class="btn btn-sec ancho" id="x-pdf-elegir">📄 Elegir PDF</button>
+      </div>
+      <input type="file" id="x-foto-camara" accept="image/*" capture="environment" hidden>
+      <input type="file" id="x-foto-archivo" accept="image/*" hidden>
+      <input type="file" id="x-pdf-archivo" accept="application/pdf,.pdf" hidden>
+      <img id="x-foto-vista" class="foto-vista" alt="Foto del documento" hidden>
+      <div class="ayuda" id="x-foto-estado" aria-live="polite"></div>
+      <button type="button" class="btn btn-sec btn-chico" id="x-foto-quitar" hidden>🗑 Quitar el documento</button>
+      <button type="button" class="opcion-pago" id="x-sin-doc" aria-pressed="false">
+        <strong>🕓 Todavía no tengo el documento</strong><span>Se guarda igual y queda en «Documentación pendiente» para adjuntarlo después</span>
+      </button>
+      <div class="error" role="alert"></div>
+    </div>
+
+    <div class="caja caja-error" id="x-errores" hidden></div>
+    <button type="button" class="btn" id="x-revisar">Revisar ▶</button>
+    <button type="button" class="btn btn-sec" data-accion="inicio">◀ Volver al inicio</button>
+    <button type="button" class="btn btn-sec btn-chico" id="x-limpiar">🗑 Vaciar el formulario</button>
+  </section>
+
+  <section id="p-adjuntar" class="pantalla" hidden>
+    <h1>📎 Documentación pendiente</h1>
+    <div class="caja caja-aviso" id="d-estado" hidden></div>
+    <div id="d-lista"></div>
+    <div id="d-detalle" hidden>
+      <h2>Operación elegida</h2>
+      <dl class="resumen" id="d-datos"></dl>
+      <div class="campo" data-campo="foto">
+        <span class="etiqueta">Documento a adjuntar <span class="opc" id="a-doc-tope">(foto o PDF de hasta 4 MB)</span></span>
+        <div class="foto-botones">
+          <button type="button" class="btn btn-gris" id="a-foto-sacar">📷 Sacar foto</button>
+          <button type="button" class="btn btn-sec" id="a-foto-elegir">🖼 Elegir imagen</button>
+          <button type="button" class="btn btn-sec ancho" id="a-pdf-elegir">📄 Elegir PDF</button>
+        </div>
+        <input type="file" id="a-foto-camara" accept="image/*" capture="environment" hidden>
+        <input type="file" id="a-foto-archivo" accept="image/*" hidden>
+        <input type="file" id="a-pdf-archivo" accept="application/pdf,.pdf" hidden>
+        <img id="a-foto-vista" class="foto-vista" alt="Foto del documento" hidden>
+        <div class="ayuda" id="a-foto-estado" aria-live="polite"></div>
+        <button type="button" class="btn btn-sec btn-chico" id="a-foto-quitar" hidden>🗑 Quitar el documento</button>
+        <div class="error" role="alert"></div>
+      </div>
+      <div class="caja caja-error" id="a-errores" hidden></div>
+      <button type="button" class="btn btn-confirmar" id="a-adjuntar">📎 Adjuntar el documento</button>
+      <button type="button" class="btn btn-sec" id="a-otra">◀ Elegir otra operación</button>
+    </div>
+    <button type="button" class="btn btn-sec" id="d-actualizar">🔄 Actualizar la lista</button>
     <button type="button" class="btn btn-sec" data-accion="inicio">◀ Volver al inicio</button>
   </section>
 
@@ -550,8 +715,9 @@
 /* ===================== Configuración ===================== */
 /* Dirección de la aplicación web de Google (termina en /exec). Es lo ÚNICO que se cambia acá. */
 var URL_SERVICIO = 'https://script.google.com/macros/s/AKfycbzB9nIUT3HbGNMiatjGQUcG2T0KMT011aGyRsi_dqvLqP3W7Pb-WFIF6y8nUKyqN_mB/exec';
-var VERSION_PAGINA = '0.9.0';
+var VERSION_PAGINA = '1.0.0';
 var ESPERA_MAXIMA_MS = 120000;
+var ESPERA_PDF_MS = 240000;                  // un PDF de hasta 4 MB con señal mala tarda más en subir
 
 /* ===================== Utilidades ===================== */
 function $(id) { return document.getElementById(id); }
@@ -643,8 +809,10 @@ function dias(isoDesde, isoHasta) { return Math.round((Date.parse(isoHasta) - Da
 var estado = {
   pin: leerLocal('pin') || '', equipo: leerLocal('equipo') || '', listas: null,
   cargando: false, enviando: false, envio: {}, revision: null,
-  fotos: { c: null, g: null }, preparando: { c: false, g: false }, numeroFoto: { c: 0, g: 0 },     // c: compra, g: pago
-  cuentas: null, pago: { proveedor: '', facturas: {} }, resumen: null, abierto: {}
+  fotos: { c: null, g: null, x: null, a: null }, preparando: { c: false, g: false, x: false, a: false },
+  numeroFoto: { c: 0, g: 0, x: 0, a: 0 },      // c: compra, g: pago, x: compra sin stock, a: documento a adjuntar
+  cuentas: null, pago: { proveedor: '', facturas: {} }, resumen: null, abierto: {},
+  pendientes: null, numeroPendientes: 0, adjuntar: { sel: null }
 };
 if (!estado.equipo) {
   estado.equipo = (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'CEL-' : 'PC-') + nuevoId().replace(/-/g, '').substring(0, 4).toUpperCase();
@@ -652,11 +820,11 @@ if (!estado.equipo) {
 }
 
 /* POST con text/plain: el navegador no hace "preflight" y no manda las cookies de Google */
-function llamar(solicitud, bien, mal) {
+function llamar(solicitud, bien, mal, esperaMs) {
   solicitud.pin = solicitud.pin || estado.pin;
   solicitud.dispositivo = estado.equipo;
   var control = window.AbortController ? new AbortController() : null;
-  var espera = setTimeout(function () { if (control) control.abort(); }, ESPERA_MAXIMA_MS);
+  var espera = setTimeout(function () { if (control) control.abort(); }, esperaMs || ESPERA_MAXIMA_MS);
   fetch(URL_SERVICIO, {
     method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(solicitud),
     credentials: 'omit', redirect: 'follow', cache: 'no-store', signal: control ? control.signal : undefined
@@ -679,9 +847,10 @@ var MENSAJES = {
   PLANILLA_NO_CONFIGURADA: 'Falta configurar la planilla (menú 📱 Carga > Configurar planilla).',
   OCUPADO: 'La planilla está ocupada con otro envío.',
   SOLICITUD_INVALIDA: 'El pedido no es válido. Recargá la página.',
-  ERROR_INTERNO: 'Ocurrió un error inesperado.'
+  ERROR_INTERNO: 'Ocurrió un error inesperado.',
+  AMPLIACION_NO_INSTALADA: 'Esta planilla todavía no tiene la ampliación de compras sin stock, así que no se guardó nada. Avisá al administrador. Todo lo demás de la app sigue funcionando.'
 };
-function mensajeDe(r) { return r.motivo || MENSAJES[r.error] || ('Error: ' + r.error); }
+function mensajeDe(r) { return r.error === 'AMPLIACION_NO_INSTALADA' ? MENSAJES.AMPLIACION_NO_INSTALADA : (r.motivo || MENSAJES[r.error] || ('Error: ' + r.error)); }
 function esDePin(codigo) { return codigo === 'PIN_INCORRECTO' || codigo === 'BLOQUEADO' || codigo === 'SIN_PIN_CONFIGURADO'; }
 
 /* ===================== Pantallas ===================== */
@@ -725,6 +894,9 @@ function pedirPin(mensaje) {
   estado.listasViejas = null;
   estado.cuentas = null;                       // ni deudas ni resumen
   estado.resumen = null;
+  estado.pendientes = null;                    // ni las operaciones sin documento
+  estado.adjuntar.sel = null;
+  $('d-lista').textContent = '';
   $('m-contenido').textContent = '';
   borrarLocal('pin');
   borrarLocal('listas');                       // sin PIN no se ven costos ni stock
@@ -757,6 +929,7 @@ function cargarListas() {
     guardarLocal('listas', JSON.stringify({ pagina: VERSION_PAGINA, guardadas: Date.now(), datos: r }));
     pintarBarra('');
     actualizarFormularios();
+    if (conSinStock()) cargarPendientes(false);                 // cuántas operaciones esperan su documento
     if (estado.recargar) cargarListas();
   }, function () {
     estado.cargando = false;
@@ -883,6 +1056,36 @@ function elegido(idSegmento) {
 function elegir(idSegmento, valor) {
   var botones = $(idSegmento).querySelectorAll('button');
   for (var i = 0; i < botones.length; i++) botones[i].setAttribute('aria-pressed', botones[i].getAttribute('data-valor') === valor ? 'true' : 'false');
+}
+
+/* Cuenta o caja: la lista la trae el servidor (ampliación). Sin lista el campo no aparece y el pago se carga como antes */
+function hayCuentas() { var l = estado.listas; return !!(l && l.cuentas && l.cuentas.length); }
+function pintarCuentas(id) {
+  var caja = $(id), lista = hayCuentas() ? estado.listas.cuentas : [], botones = caja.querySelectorAll('button');
+  caja.closest('.campo').hidden = !lista.length;
+  var igual = botones.length === lista.length;
+  for (var i = 0; igual && i < lista.length; i++) igual = botones[i].getAttribute('data-valor') === lista[i];
+  if (igual) return;
+  var actual = elegido(id);
+  caja.textContent = '';
+  lista.forEach(function (n) {
+    var b = crear('button', '', n);
+    b.type = 'button';
+    b.setAttribute('data-valor', n);
+    b.setAttribute('aria-pressed', n === actual ? 'true' : 'false');
+    caja.appendChild(b);
+  });
+}
+/* Al elegir el medio se sugiere la cuenta (Efectivo → Caja; si hay una sola cuenta bancaria, esa), sin pisar una elegida a mano */
+function sugerirCuenta(idMedio, idCuenta) {
+  pintarCuentas(idCuenta);
+  var caja = $(idCuenta), lista = hayCuentas() ? estado.listas.cuentas : [];
+  if (!lista.length || (elegido(idCuenta) && caja.getAttribute('data-auto') !== '1')) return;
+  var esCaja = function (n) { return /^caja\b/i.test(n.trim()); };
+  var propias = lista.filter(elegido(idMedio) === 'Efectivo' ? esCaja : function (n) { return !esCaja(n); });
+  var sugerida = propias.length === 1 ? propias[0] : '';
+  elegir(idCuenta, sugerida);
+  if (sugerida) caja.setAttribute('data-auto', '1'); else caja.removeAttribute('data-auto');
 }
 
 function pintarElegir(b, principal, secundario, vacio) {
@@ -1039,10 +1242,8 @@ function pintarCompra() {
   });
   $('c-total').textContent = 'Total: ' + monto(total, moneda) + (completo ? '' : ' (incompleto)');
   $('c-pagada-campo').hidden = !puedeMarcarPagada();
-  var pagada = marcadaPagada(), efectivo = elegido('c-medio') === 'Efectivo';
-  $('c-pago-datos').hidden = !pagada;
-  $('c-pagonro-campo').hidden = efectivo;
-  $('c-efectivo').hidden = !efectivo;
+  $('c-pago-datos').hidden = !marcadaPagada();
+  pintarCuentas('c-cuenta');
 }
 /* Solo al contado, con un servidor que sepa de pagos y con fecha posterior al corte */
 function puedeMarcarPagada() {
@@ -1086,12 +1287,13 @@ function leerCompra() {
     d.lineas.push(l);
   });
   if (marcadaPagada()) {
-    d.pago = { medio: elegido('c-medio'), nro: '' };
+    d.pago = { medio: elegido('c-medio'), nro: $('c-pagonro').value.trim() };
     if (!d.pago.medio) marcar(s, 'medio', 'Elegí con qué se pagó', e);
-    if (d.pago.medio !== 'Efectivo') {
-      d.pago.nro = $('c-pagonro').value.trim();
-      if (d.pago.medio && !d.pago.nro) marcar(s, 'pagonro', 'Falta el número de comprobante del pago', e);
+    if (hayCuentas()) {
+      d.pago.cuenta = elegido('c-cuenta');
+      if (!d.pago.cuenta) marcar(s, 'cuenta', 'Elegí la cuenta o caja', e);
     }
+    if (!d.pago.nro) marcar(s, 'pagonro', 'Falta el número de comprobante del pago (el del libro banco)', e);
   }
   if (estado.preparando.c) marcar(s, 'foto', 'Esperá: se está preparando la foto', e);
   else if (estado.fotos.c) d.foto = { id: estado.fotos.c.id };
@@ -1112,7 +1314,7 @@ function revisionCompra(d) {
   });
   var datos = [['Fecha', dmy(d.fecha)], ['Proveedor', d.proveedor.trim()], ['Comprobante', d.comprobante], ['Número', d.nro],
     ['Condición', d.condicion + (d.dias ? ' a ' + d.dias + ' días' : '')], ['Moneda', d.moneda + (d.tc ? ' · TC ' + miles(d.tc) : '')]];
-  if (d.pago) datos.push(['Pago', 'Ya está pagada · ' + d.pago.medio + (d.pago.nro ? ' ' + d.pago.nro : '')]);
+  if (d.pago) datos.push(['Pago', 'Ya está pagada · ' + d.pago.medio + ' ' + d.pago.nro + (d.pago.cuenta ? ' · ' + d.pago.cuenta : '')]);
   return {
     titulo: 'Revisá la compra', datos: datos, lineas: detalle, avisos: avisos, foto: fotoDe(d),
     total: 'TOTAL ' + monto(total, d.moneda) + ' — compará con el papel',
@@ -1125,6 +1327,7 @@ function vaciarCompra() {
   ['c-proveedor', 'c-nro', 'c-dias', 'c-tc', 'c-pagonro'].forEach(function (id) { $(id).value = ''; });
   $('c-pagada').setAttribute('aria-pressed', 'false');
   elegir('c-medio', '');
+  elegir('c-cuenta', '');
   elegir('c-comprobante', 'Factura');
   elegir('c-condicion', '');
   elegir('c-moneda', 'Gs');
@@ -1143,15 +1346,15 @@ function fotoPorId(id) {
 }
 function fotoDe(d) { var f = d.foto ? fotoPorId(d.foto.id) : null; return f ? f.base64 : ''; }
 function pintarFoto(p, mensaje) {
-  var f = estado.fotos[p];
-  $(p + '-foto-vista').hidden = !f;
+  var f = estado.fotos[p], pdf = !!f && f.tipo === 'pdf';     // un PDF no tiene vista previa: se muestra su nombre
+  $(p + '-foto-vista').hidden = !f || pdf;
   $(p + '-foto-quitar').hidden = !f;
-  if (f) $(p + '-foto-vista').src = 'data:image/jpeg;base64,' + f.base64;
+  if (f && !pdf) $(p + '-foto-vista').src = 'data:image/jpeg;base64,' + f.base64;
   else $(p + '-foto-vista').removeAttribute('src');
   var texto = '';
-  if (f && f.subida === 'ok') texto = '✅ Foto lista y subida (' + miles(f.kb, 0) + ' KB). Revisá que se lea bien.';
+  if (f && f.subida === 'ok') texto = pdf ? '✅ PDF listo y subido (' + miles(f.kb, 0) + ' KB): ' + f.nombre : '✅ Foto lista y subida (' + miles(f.kb, 0) + ' KB). Revisá que se lea bien.';
   else if (f && f.subida === 'error') texto = '⚠️ No se pudo subir todavía (' + f.motivo + ') Se reintenta al guardar.';
-  else if (f) texto = '⬆️ Subiendo la foto… podés seguir completando.';
+  else if (f) texto = pdf ? '⬆️ Subiendo el PDF… podés seguir completando.' : '⬆️ Subiendo la foto… podés seguir completando.';
   $(p + '-foto-estado').textContent = mensaje || texto;
 }
 function repintarFoto(f) { for (var k in estado.fotos) if (estado.fotos[k] === f) pintarFoto(k); }
@@ -1170,10 +1373,12 @@ function subirFoto(f, listo) {
     f.esperan = [];
     cola.forEach(function (x) { x(bien, motivo, respuesta); });
   };
-  llamar({ accion: 'foto', foto: { id: f.id, base64: f.base64 } }, function (r) {
+  var pedido = { id: f.id, base64: f.base64 };
+  if (f.tipo === 'pdf') pedido.tipo = 'pdf';                  // sin "tipo" el servidor lo toma como JPEG, como siempre
+  llamar({ accion: 'foto', foto: pedido }, function (r) {
     if (r.ok && r.estado === 'subida') terminar(true);
     else terminar(false, mensajeDe(r), r);
-  }, function () { terminar(false, 'Sin conexión.'); });
+  }, function () { terminar(false, 'Sin conexión.'); }, f.tipo === 'pdf' ? ESPERA_PDF_MS : undefined);
 }
 function quitarFoto(p) {
   estado.fotos[p] = null;
@@ -1181,6 +1386,7 @@ function quitarFoto(p) {
   estado.numeroFoto[p]++;
   $(p + '-foto-camara').value = '';
   $(p + '-foto-archivo').value = '';
+  if ($(p + '-pdf-archivo')) $(p + '-pdf-archivo').value = '';
   pintarFoto(p);
 }
 /* La foto se achica en el equipo (lado mayor 1600 px, JPEG) antes de enviarla */
@@ -1213,7 +1419,7 @@ function prepararFoto(p, archivo) {
       var url = lienzo.toDataURL('image/jpeg', 0.75);
       if (url.length > 1500000) url = lienzo.toDataURL('image/jpeg', 0.55);
       var base64 = url.substring(url.indexOf(',') + 1);
-      var f = estado.fotos[p] = { id: nuevoId(), base64: base64, kb: base64.length * 0.75 / 1024, subida: 'pendiente', motivo: '', esperan: [] };
+      var f = estado.fotos[p] = { id: nuevoId(), tipo: 'jpg', base64: base64, kb: base64.length * 0.75 / 1024, subida: 'pendiente', motivo: '', esperan: [] };
       estado.preparando[p] = false;
       var campo = $(p + '-foto-vista').closest('.campo');
       campo.classList.remove('malo');
@@ -1225,6 +1431,45 @@ function prepararFoto(p, archivo) {
   };
   lector.readAsDataURL(archivo);
 }
+
+/* El PDF (solo en compras sin stock) se revisa en el equipo ANTES de leerlo: tipo y peso en bytes reales.
+   Lo que no sirve se rechaza acá, con un mensaje, y no se manda. */
+function prepararPdf(p, archivo) {
+  if (!archivo) return;
+  quitarFoto(p);
+  var numero = estado.numeroFoto[p], tope = datosSinStock().maxPdf;
+  var rechazar = function (motivo) {
+    if (numero !== estado.numeroFoto[p]) return;
+    estado.preparando[p] = false;
+    pintarFoto(p, '❌ ' + motivo);
+  };
+  if (!/\.pdf$/i.test(archivo.name || '') && archivo.type !== 'application/pdf') {
+    rechazar('Ese archivo no es un PDF. Elegí un PDF o sacá una foto.');
+    return;
+  }
+  if (archivo.size > tope) {
+    rechazar('Ese PDF pesa ' + miles(Math.ceil(archivo.size / 104857.6) / 10, 1) + ' MB y el máximo es ' + textoMb(tope) + '. Sacale una foto al papel o elegí un PDF más liviano.');
+    return;
+  }
+  estado.preparando[p] = true;
+  pintarFoto(p, '⏳ Preparando el PDF…');
+  var lector = new FileReader();
+  lector.onerror = function () { rechazar('No se pudo leer ese archivo. Elegí el PDF de nuevo.'); };
+  lector.onload = function () {
+    if (numero !== estado.numeroFoto[p]) return;               // ya se eligió otro
+    var url = String(lector.result), base64 = url.substring(url.indexOf(',') + 1);
+    if (!/^JVBERi[0-3]/.test(base64)) { rechazar('Ese archivo no es un PDF válido. Elegí otro o sacá una foto.'); return; }   // empieza con %PDF-
+    var f = estado.fotos[p] = { id: nuevoId(), tipo: 'pdf', nombre: archivo.name || 'documento.pdf', base64: base64, kb: archivo.size / 1024, subida: 'pendiente', motivo: '', esperan: [] };
+    estado.preparando[p] = false;
+    var campo = $(p + '-foto-vista').closest('.campo');
+    campo.classList.remove('malo');
+    campo.querySelector('.error').textContent = '';
+    pintarFoto(p);
+    subirFoto(f);
+  };
+  lector.readAsDataURL(archivo);
+}
+function textoMb(bytes) { return miles(bytes / 1048576, 1) + ' MB'; }
 
 /* ===================== Salida ===================== */
 function pintarEquipos(nodo) {
@@ -1434,9 +1679,8 @@ function elegirDeudor(nombre) {
 }
 /* Campos que dependen de lo elegido, y el total */
 function totalPago() {
-  var p = estado.pago, moneda = elegido('g-moneda'), efectivo = elegido('g-medio') === 'Efectivo';
-  $('g-nro-campo').hidden = efectivo;
-  $('g-efectivo').hidden = !efectivo;
+  var p = estado.pago, moneda = elegido('g-moneda');
+  pintarCuentas('g-cuenta');
   var otra = Object.keys(p.facturas).some(function (n) { var f = facturaDe(p.proveedor, n); return f && f.moneda !== moneda; });
   $('g-tc-campo').hidden = !otra;
   $('g-tc-campo').querySelector('.ayuda').textContent = eco($('g-tc').value);
@@ -1448,7 +1692,7 @@ function leerPago() {
   var s = $('p-pago'), e = [], p = estado.pago, moneda = elegido('g-moneda');
   limpiarErrores(s);
   var d = {
-    fecha: $('g-fecha').value, proveedor: p.proveedor, medio: elegido('g-medio'), nro: '', moneda: moneda,
+    fecha: $('g-fecha').value, proveedor: p.proveedor, medio: elegido('g-medio'), nro: $('g-nro').value.trim(), moneda: moneda,
     nota: $('g-nota').value.trim(), lineas: []
   };
   if (!p.proveedor) e.push('Elegí el proveedor');
@@ -1461,10 +1705,11 @@ function leerPago() {
   });
   if (!d.fecha) marcar(s, 'fecha', 'Elegí la fecha', e);
   if (!d.medio) marcar(s, 'medio', 'Elegí el medio de pago', e);
-  if (d.medio !== 'Efectivo') {
-    d.nro = $('g-nro').value.trim();
-    if (d.medio && !d.nro) marcar(s, 'nro', 'Falta el número de comprobante', e);
+  if (hayCuentas()) {
+    d.cuenta = elegido('g-cuenta');
+    if (!d.cuenta) marcar(s, 'cuenta', 'Elegí la cuenta o caja', e);
   }
+  if (!d.nro) marcar(s, 'nro', 'Falta el número de comprobante (el del libro banco, también en efectivo)', e);
   if (!moneda) marcar(s, 'moneda', 'Elegí la moneda', e);
   if (!$('g-tc-campo').hidden) {
     var tc = leerNumero($('g-tc').value);
@@ -1489,8 +1734,9 @@ function revisionPago(d) {
     }
     return [l.factura, texto];
   });
-  var datos = [['Fecha', dmy(d.fecha)], ['Proveedor', d.proveedor.trim()], ['Medio', d.medio],
-    ['Comprobante', d.nro || 'lo pone la app'], ['Moneda', d.moneda + (d.tc ? ' · TC ' + miles(d.tc) : '')]];
+  var datos = [['Fecha', dmy(d.fecha)], ['Proveedor', d.proveedor.trim()], ['Medio', d.medio]];
+  if (d.cuenta) datos.push(['Cuenta o caja', d.cuenta]);
+  datos.push(['Comprobante', d.nro], ['Moneda', d.moneda + (d.tc ? ' · TC ' + miles(d.tc) : '')]);
   if (d.nota) datos.push(['Nota', d.nota]);
   return {
     titulo: 'Revisá el pago', datos: datos, lineas: detalle, avisos: avisos, foto: fotoDe(d),
@@ -1503,6 +1749,7 @@ function vaciarPago() {
   ['g-nro', 'g-tc', 'g-nota'].forEach(function (id) { $(id).value = ''; });
   $('g-fecha').value = estado.listas ? estado.listas.hoy : hoyLocal();
   elegir('g-medio', '');
+  elegir('g-cuenta', '');
   elegir('g-moneda', 'Gs');
   quitarFoto('g');
   limpiarErrores($('p-pago'));
@@ -1607,11 +1854,270 @@ function pintarResumen() {
   });
 }
 
+/* ===================== Compras y gastos sin stock (etapa 2) =====================
+   Solo existen si la planilla tiene la ampliación: listas.sinStock.disponible. Las categorías y las naturalezas
+   salen SIEMPRE de esa lista; la página no clasifica nada sola. */
+var A_ELEGIR = 'A elegir';                     // naturaleza que la planilla deja para elegir en cada operación
+function conSinStock() { var l = estado.listas; return !!(l && l.sinStock && l.sinStock.disponible === true); }
+function datosSinStock() {
+  var s = conSinStock() ? estado.listas.sinStock : {};
+  return { categorias: s.categorias || [], naturalezas: s.naturalezas || [], maxPdf: s.maxPdf > 0 ? s.maxPdf : 4194304 };
+}
+function categoriaDe(nombre) {
+  var c = datosSinStock().categorias;
+  for (var i = 0; i < c.length; i++) if (c[i].nombre === nombre) return c[i];
+  return null;
+}
+function sinDocumento() { return $('x-sin-doc').getAttribute('aria-pressed') === 'true'; }
+function limpiarCampo(seccion, campo) {
+  var c = $(seccion).querySelector('[data-campo="' + campo + '"]');
+  c.classList.remove('malo');
+  c.querySelector('.error').textContent = '';
+}
+
+/* Los botones de categoría y de naturaleza se arman con la lista de la planilla; lo elegido se conserva si sigue existiendo */
+function armarSinStock() {
+  var s = datosSinStock();
+  var llenar = function (id, valores, alTocar) {
+    var actual = elegido(id), cont = $(id);
+    cont.textContent = '';
+    if (!valores.length && id === 'x-categoria') cont.appendChild(crear('p', 'ayuda', 'La planilla no tiene categorías cargadas (hoja Configuración).'));
+    valores.forEach(function (v) {
+      var b = boton('', v.trim(), function () { alTocar(v); });
+      b.setAttribute('data-valor', v);
+      b.setAttribute('aria-pressed', v === actual ? 'true' : 'false');
+      cont.appendChild(b);
+    });
+  };
+  llenar('x-categoria', s.categorias.map(function (c) { return c.nombre; }), function (v) {
+    if (elegido('x-categoria') !== v) elegir('x-naturaleza', '');         // otra categoría: la naturaleza se elige de nuevo
+    elegir('x-categoria', v);
+    limpiarCampo('p-sinstock', 'categoria');
+    pintarSinStock();
+  });
+  llenar('x-naturaleza', s.naturalezas, function (v) {
+    elegir('x-naturaleza', v);
+    limpiarCampo('p-sinstock', 'naturaleza');
+  });
+}
+
+function pintarSinStock() {
+  var l = estado.listas, s = datosSinStock();
+  var comprobante = elegido('x-comprobante'), moneda = elegido('x-moneda'), nro = $('x-nro'), esFactura = comprobante === 'Factura';
+  $('x-aviso').hidden = !l || conSinStock();
+  $('x-aviso').textContent = 'Esta planilla todavía no tiene la ampliación de compras sin stock. Avisá al administrador.';
+  $('x-nro-etq').textContent = esFactura ? 'Nro de factura' : 'Número del ' + (comprobante === 'Otro' ? 'comprobante' : comprobante.toLowerCase());
+  nro.setAttribute('inputmode', esFactura ? 'numeric' : 'text');
+  nro.placeholder = esFactura ? '001-001-0000000' : '';
+  nro.maxLength = esFactura ? 15 : 30;
+  $('x-sn').hidden = esFactura;
+  var faltan = 13 - nro.value.replace(/\D/g, '').length;
+  $('x-nro-ayuda').textContent = esFactura ? (nro.value && faltan > 0 ? 'Faltan ' + faltan + ' cifras' : '')
+    : 'Queda marcado para que lo complete administración. Si no tiene número, tocá S/N.';
+  pintarElegir($('x-proveedor-btn'), $('x-proveedor').value.trim(), $('x-proveedor').value ? 'tocá para cambiar' : '', '👉 Elegir proveedor');
+  // Naturaleza: se elige solo en las categorías "A elegir"; en las demás se muestra la de la categoría
+  var cat = categoriaDe(elegido('x-categoria')), aElegir = !!cat && cat.naturaleza === A_ELEGIR;
+  $('x-naturaleza-campo').hidden = !aElegir;
+  $('x-naturaleza-fija').hidden = !cat || aElegir;
+  $('x-naturaleza-fija').textContent = !cat || aElegir ? '' : (cat.naturaleza ? 'Naturaleza: ' + cat.naturaleza + ' (la define la categoría)'
+    : '⚠️ Esta categoría no tiene naturaleza en la planilla. Avisá al administrador.');
+  $('x-tc-campo').hidden = moneda !== 'USD';
+  $('x-tc-campo').querySelector('.ayuda').textContent = eco($('x-tc').value);
+  $('x-importe').closest('.campo').querySelector('.ayuda').textContent = eco($('x-importe').value);
+  $('x-dias-campo').hidden = elegido('x-condicion') !== 'Crédito';
+  var importe = leerNumero($('x-importe').value), tc = moneda === 'USD' ? leerNumero($('x-tc').value) : null;
+  $('x-total').textContent = importe > 0 ? 'Total: ' + monto(importe, moneda) + (moneda === 'USD' && tc > 0 ? ' = ' + monto(importe * tc) : '') : 'Total: (falta el importe)';
+  var mb = ' (foto o PDF de hasta ' + textoMb(s.maxPdf) + ')';
+  $('x-doc-tope').textContent = mb;
+  $('a-doc-tope').textContent = mb;
+}
+
+function leerSinStock() {
+  var s = $('p-sinstock'), e = [], moneda = elegido('x-moneda'), comprobante = elegido('x-comprobante');
+  limpiarErrores(s);
+  var d = {
+    fecha: $('x-fecha').value, proveedor: $('x-proveedor').value, comprobante: comprobante, nro: $('x-nro').value.trim(),
+    categoria: elegido('x-categoria'), descripcion: $('x-descripcion').value.trim(), moneda: moneda, condicion: elegido('x-condicion')
+  };
+  if (!estado.listas) e.push('Todavía se están cargando las listas');
+  else if (!conSinStock()) e.push('Esta planilla todavía no tiene la ampliación de compras sin stock');
+  if (!d.fecha) marcar(s, 'fecha', 'Elegí la fecha', e);
+  if (!d.proveedor) marcar(s, 'proveedor', 'Elegí el proveedor', e);
+  if (comprobante === 'Factura') {
+    if (!/^\d{3}-\d{3}-\d{7}$/.test(d.nro)) marcar(s, 'nro', 'Nro de factura completo: 001-001-0000000', e);
+  } else if (!d.nro) marcar(s, 'nro', 'Escribí el número o tocá S/N', e);
+  var cat = categoriaDe(d.categoria);
+  if (!d.categoria) marcar(s, 'categoria', 'Elegí la categoría', e);
+  else if (cat && cat.naturaleza === A_ELEGIR) {
+    d.naturaleza = elegido('x-naturaleza');
+    if (!d.naturaleza) marcar(s, 'naturaleza', 'Elegí la naturaleza: ¿inversión, hacienda comercial, gasto operativo o por definir?', e);
+  } else if (cat && !cat.naturaleza) marcar(s, 'categoria', 'Esta categoría no tiene naturaleza en la planilla: avisá al administrador', e);
+  if (!d.descripcion) marcar(s, 'descripcion', 'Escribí qué se compró o pagó', e);
+  else if (d.descripcion.length > 120) marcar(s, 'descripcion', 'La descripción puede tener hasta 120 letras', e);
+  if (!d.moneda) marcar(s, 'moneda', 'Elegí la moneda', e);
+  if (moneda === 'USD') {
+    var tc = leerNumero($('x-tc').value);
+    if (!(tc > 0)) marcar(s, 'tc', 'Falta el tipo de cambio', e);
+    else d.tc = tc;
+  }
+  var importe = leerNumero($('x-importe').value);
+  if (!(importe > 0)) marcar(s, 'importe', 'Importe mayor que 0', e);
+  else d.importe = importe;
+  if (!d.condicion) marcar(s, 'condicion', 'Elegí Contado o Crédito', e);
+  if (d.condicion === 'Crédito') {
+    var n = $('x-dias').value.trim();
+    if (!/^\d+$/.test(n) || +n < 1 || +n > 365) marcar(s, 'dias', 'Días de crédito: de 1 a 365', e);
+    else d.dias = +n;
+  }
+  var obs = $('x-obs').value.trim();
+  if (obs.length > 200) marcar(s, 'obs', 'Las observaciones pueden tener hasta 200 letras', e);
+  else if (obs) d.obs = obs;
+  // El documento: foto, PDF, o "todavía no lo tengo" dicho de forma explícita (queda como documentación pendiente)
+  if (estado.preparando.x) marcar(s, 'foto', 'Esperá: se está preparando el documento', e);
+  else if (estado.fotos.x) d.foto = { id: estado.fotos.x.id, tipo: estado.fotos.x.tipo };
+  else if (!sinDocumento()) marcar(s, 'foto', 'Falta el documento: sacá una foto, elegí un PDF o tocá "Todavía no tengo el documento"', e);
+  mostrarErrores('x-errores', e);
+  return e.length ? null : d;
+}
+
+function revisionSinStock(d) {
+  var avisos = avisosFecha(d.fecha), cat = categoriaDe(d.categoria), f = d.foto ? fotoPorId(d.foto.id) : null;
+  var documento = !f ? 'Sin documento: queda como "Documentación pendiente"' : (f.tipo === 'pdf' ? 'PDF · ' + f.nombre + ' (' + miles(f.kb, 0) + ' KB)' : 'Foto');
+  var datos = [['Fecha', dmy(d.fecha)], ['Proveedor', d.proveedor.trim()], ['Tipo de documento', d.comprobante], ['Número', d.nro],
+    ['Categoría', d.categoria.trim()], ['Naturaleza', d.naturaleza || (cat ? cat.naturaleza : '')], ['Descripción', d.descripcion],
+    ['Condición', d.condicion + (d.dias ? ' a ' + d.dias + ' días' : '')], ['Moneda', d.moneda + (d.tc ? ' · TC ' + miles(d.tc) : '')], ['Documento', documento]];
+  if (d.obs) datos.push(['Observaciones', d.obs]);
+  return {
+    titulo: 'Revisá la operación', datos: datos, lineas: [], avisos: avisos, foto: f && f.tipo !== 'pdf' ? f.base64 : '',
+    total: 'IMPORTE ' + monto(d.importe, d.moneda) + (d.tc ? ' = ' + monto(d.importe * d.tc) : '') + ' — compará con el papel',
+    boton: '✅ El importe coincide: guardar'
+  };
+}
+
+function vaciarSinStock() {
+  $('x-fecha').value = estado.listas ? estado.listas.hoy : hoyLocal();
+  ['x-proveedor', 'x-nro', 'x-descripcion', 'x-importe', 'x-tc', 'x-dias', 'x-obs'].forEach(function (id) { $(id).value = ''; });
+  elegir('x-comprobante', 'Factura');
+  elegir('x-condicion', '');
+  elegir('x-moneda', 'Gs');
+  elegir('x-categoria', '');
+  elegir('x-naturaleza', '');
+  $('x-sin-doc').setAttribute('aria-pressed', 'false');
+  quitarFoto('x');
+  limpiarErrores($('p-sinstock'));
+  mostrarErrores('x-errores', []);
+  pintarSinStock();
+}
+
+/* ===================== Documentación pendiente ===================== */
+/* Las operaciones sin documento se piden al servidor; no se guardan en el equipo */
+function pintarMenuPendientes() {
+  var n = estado.pendientes ? estado.pendientes.total : null;
+  var t = $('txt-ir-adjuntar');
+  if (t) t.textContent = 'Documentación pendiente' + (typeof n === 'number' ? ' (' + n + ')' : '');
+}
+function cargarPendientes(visible) {
+  if (!estado.pin || !conSinStock()) return;
+  var numero = ++estado.numeroPendientes;
+  if (visible) { $('d-estado').hidden = false; $('d-estado').textContent = '⏳ Buscando las operaciones sin documento…'; }
+  llamar({ accion: 'pendientes' }, function (r) {
+    if (numero !== estado.numeroPendientes) return;            // llegó una respuesta más nueva
+    if (!r.ok) {
+      if (esDePin(r.error)) { pedirPin(mensajeDe(r)); return; }
+      if (visible) $('d-estado').textContent = '⚠️ No se pudo leer la lista. ' + mensajeDe(r);
+      return;
+    }
+    estado.pendientes = { total: typeof r.total === 'number' ? r.total : (r.filas || []).length, filas: r.filas || [] };
+    if (visible) $('d-estado').hidden = true;
+    pintarMenuPendientes();
+    pintarPendientes();
+  }, function () {
+    if (numero !== estado.numeroPendientes) return;
+    if (visible) $('d-estado').textContent = '⚠️ Sin conexión.' + (estado.pendientes ? ' Se muestra lo último que se leyó.' : ' Probá de nuevo.');
+  });
+}
+function textoOperacion(f) {
+  return [dmy(f.fecha) || 'sin fecha', f.categoria].filter(Boolean).join(' · ') + '\n' + (f.descripcion || '(sin descripción)') + '\n' +
+    (typeof f.importe === 'number' ? monto(f.importe, f.moneda) : 'sin importe');
+}
+function pintarPendientes() {
+  var p = estado.pendientes, a = estado.adjuntar, lista = $('d-lista');
+  lista.textContent = '';
+  // Si mientras tanto alguien le puso el documento a la operación elegida, se vuelve a la lista
+  if (a.sel && p && !p.filas.some(function (f) { return f.id === a.sel.id && f.fila === a.sel.fila; })) {
+    a.sel = null;
+    quitarFoto('a');
+    delete estado.envio.adjuntar;
+    $('d-estado').hidden = false;
+    $('d-estado').textContent = 'Esa operación ya no está pendiente (ya tiene documento o cambió). Elegí otra.';
+  }
+  $('d-detalle').hidden = !a.sel;
+  lista.hidden = !!a.sel;
+  if (a.sel) {
+    var dl = $('d-datos');
+    dl.textContent = '';
+    [['Operación', a.sel.id], ['Fecha', dmy(a.sel.fecha)], ['Proveedor', (a.sel.proveedor || '').trim()], ['Número', a.sel.nro],
+      ['Categoría', a.sel.categoria], ['Descripción', a.sel.descripcion], ['Importe', typeof a.sel.importe === 'number' ? monto(a.sel.importe, a.sel.moneda) : 'sin importe']
+    ].forEach(function (x) {
+      var fila = crear('div', 'fila');
+      fila.appendChild(crear('dt', '', x[0]));
+      fila.appendChild(crear('dd', '', x[1] || '—'));
+      dl.appendChild(fila);
+    });
+    return;
+  }
+  if (!p) return;
+  if (!p.filas.length) { lista.appendChild(crear('p', 'texto-grande', '✅ No hay operaciones sin documento.')); return; }
+  lista.appendChild(crear('h2', '', p.total + ' sin documento · tocá la que querés completar'));
+  if (p.total > p.filas.length) lista.appendChild(crear('p', 'ayuda', 'Hay ' + (p.total - p.filas.length) + ' más; adjuntá estas primero (son las más nuevas).'));
+  p.filas.forEach(function (f) {
+    var b = botonOpcion((f.proveedor || '').trim() + (f.nro ? ' · ' + f.nro : ''), textoOperacion(f), function () { elegirPendiente(f); });
+    b.setAttribute('data-valor', f.id);
+    lista.appendChild(b);
+  });
+}
+function elegirPendiente(f) {
+  var a = estado.adjuntar;
+  if (!a.sel || a.sel.id !== f.id) { quitarFoto('a'); delete estado.envio.adjuntar; }   // otra operación: otro envío
+  a.sel = f;
+  $('d-estado').hidden = true;
+  mostrarErrores('a-errores', []);
+  pintarPendientes();
+  window.scrollTo(0, 0);
+}
+function leerAdjuntar() {
+  var s = $('p-adjuntar'), e = [], a = estado.adjuntar;
+  limpiarErrores(s);
+  if (!a.sel) e.push('Elegí la operación');
+  if (estado.preparando.a) marcar(s, 'foto', 'Esperá: se está preparando el documento', e);
+  else if (!estado.fotos.a) marcar(s, 'foto', 'Elegí la foto o el PDF que querés adjuntar', e);
+  mostrarErrores('a-errores', e);
+  // proveedor y nro se copian TAL CUAL de la fila que devolvió "pendientes": así el servidor detecta que la lista cambió.
+  // El "id" del envío lo pone enviar(): un uuid propio de este adjuntar (no el de la operación ni el del documento)
+  return e.length ? null : {
+    fila: a.sel.fila, idFila: a.sel.id, proveedor: a.sel.proveedor, nro: a.sel.nro, foto: { id: estado.fotos.a.id, tipo: estado.fotos.a.tipo }
+  };
+}
+function vaciarAdjuntar() {
+  var a = estado.adjuntar;
+  if (a.sel && estado.pendientes) {                            // ya no está pendiente: sale de la lista sin esperar al servidor
+    var fuera = a.sel;
+    estado.pendientes.filas = estado.pendientes.filas.filter(function (f) { return f.id !== fuera.id || f.fila !== fuera.fila; });
+    estado.pendientes.total = Math.max(0, estado.pendientes.total - 1);
+  }
+  a.sel = null;
+  quitarFoto('a');
+  mostrarErrores('a-errores', []);
+  pintarMenuPendientes();
+  pintarPendientes();
+}
+
 /* Cuando llegan las listas se repinta todo, sin perder lo elegido */
 function actualizarFormularios() {
   var l = estado.listas;
   if (l) {
     if (l.proveedores.indexOf($('c-proveedor').value) < 0) $('c-proveedor').value = '';
+    if (l.proveedores.indexOf($('x-proveedor').value) < 0) $('x-proveedor').value = '';
     lineasDe('c-lineas').concat(lineasDe('s-lineas')).forEach(function (n) {
       if (dato(n, '.l-producto') && !productoDe(dato(n, '.l-rubro'), dato(n, '.l-producto'))) n.querySelector('.l-producto').value = '';
     });
@@ -1622,6 +2128,15 @@ function actualizarFormularios() {
   var conPagos = !!(l && l.medios);
   $('btn-ir-resumen').hidden = !conPagos;
   if ($('btn-ir-pago')) $('btn-ir-pago').hidden = !conPagos;
+  // Compras sin stock y documentación pendiente: solo si la planilla tiene la ampliación (si no, todo igual que antes)
+  var conSin = conSinStock();
+  if ($('btn-ir-sinstock')) $('btn-ir-sinstock').hidden = !conSin;
+  if ($('btn-ir-adjuntar')) $('btn-ir-adjuntar').hidden = !conSin;
+  $('x-revisar').disabled = !conSin;
+  if (!conSin) estado.pendientes = null;
+  armarSinStock();
+  pintarSinStock();
+  pintarMenuPendientes();
   pintarCompra();
   pintarSalida();
   pintarSelector();
@@ -1633,7 +2148,12 @@ var MODULOS = {
   compra: { icono: '🧾', titulo: 'Cargar compra', pantalla: 'p-compra', leer: leerCompra, revision: revisionCompra, vaciar: vaciarCompra, otra: 'Cargar otra compra' },
   salida: { icono: '📤', titulo: 'Cargar salida', pantalla: 'p-salida', leer: leerSalida, revision: revisionSalida, vaciar: vaciarSalida, otra: 'Cargar otra salida' },
   pago: { icono: '💰', titulo: 'Registrar pago', pantalla: 'p-pago', leer: leerPago, revision: revisionPago, vaciar: vaciarPago, otra: 'Registrar otro pago',
-    alAbrir: function () { if (estado.cuentas) { $('g-estado').hidden = true; pintarPago(); } else { pintarPago(); cargarCuentas(); } } }
+    alAbrir: function () { if (estado.cuentas) { $('g-estado').hidden = true; pintarPago(); } else { pintarPago(); cargarCuentas(); } } },
+  // Etapa 2: solo aparecen si listas.sinStock.disponible (oculto hasta que el servidor lo confirme)
+  sinstock: { icono: '📋', titulo: 'Compra o gasto sin stock', pantalla: 'p-sinstock', leer: leerSinStock, revision: revisionSinStock, vaciar: vaciarSinStock,
+    otra: 'Cargar otra operación sin stock', oculto: true },
+  adjuntar: { icono: '📎', titulo: 'Documentación pendiente', pantalla: 'p-adjuntar', vaciar: vaciarAdjuntar, otra: 'Adjuntar otro documento', oculto: true,
+    alAbrir: function () { $('d-estado').hidden = true; pintarPendientes(); cargarPendientes(true); } }
 };
 
 function abrirModulo(tipo) {
@@ -1701,12 +2221,13 @@ function enviar(tipo, datos, confirmar, aceptadas) {
   if (estado.enviando) return;                                 // un solo envío a la vez
   var foto = datos.foto ? fotoPorId(datos.foto.id) : null;
   if (foto && foto.subida !== 'ok') {
-    ocupado(true, 'Subiendo la foto…');
+    var que = foto.tipo === 'pdf' ? 'el PDF' : 'la foto';
+    ocupado(true, 'Subiendo ' + que + '…');
     subirFoto(foto, function (bien, motivo, r) {
       ocupado(false);
       if (bien) enviar(tipo, datos, confirmar, aceptadas);
       else if (r && esDePin(r.error)) pedirPin(motivo + ' Lo que cargaste no se perdió.');
-      else resultado('mal', '❌', 'No se pudo subir la foto', motivo + ' No se guardó nada.', [
+      else resultado('mal', '❌', 'No se pudo subir ' + que, motivo + ' No se guardó nada.', [
         ['🔄 Reintentar', function () { enviar(tipo, datos, confirmar, aceptadas); }],
         ['◀ Volver al formulario', function () { abrirModulo(tipo); }, 'btn-sec']
       ]);
@@ -1764,8 +2285,10 @@ function responder(tipo, datos, envio, huella, r) {
 
   if (r.ok && r.estado === 'guardado') {
     var filas = r.filas.map(function (f) { return f.hoja + ' fila ' + f.fila; }).join('\n');
-    var marca = tipo === 'compra' && datos.comprobante !== 'Factura' ? '\nQuedó marcado REVISAR ADMIN.' : '';
+    var marca = (tipo === 'compra' || tipo === 'sinstock') && datos.comprobante !== 'Factura' ? '\nQuedó marcado REVISAR ADMIN.' : '';
     if (r.comprobante) marca += '\nComprobante del pago: ' + r.comprobante;
+    if (tipo === 'sinstock' && !datos.foto) marca += '\nQuedó como Documentación pendiente: adjuntalo cuando lo tengas.';
+    if (tipo === 'adjuntar') marca += '\nDocumento adjuntado a ' + (r.idFila || datos.idFila) + '.';
     terminar(tipo);
     resultado('', '✅', 'Guardado', filas + marca, [otra, inicio], r.alertas || [], 'Se guardó con estos avisos:');
     return;
@@ -1803,6 +2326,14 @@ function responder(tipo, datos, envio, huella, r) {
     borrarLocal('pendiente');
     resultado('mal', '❌', 'No se guardó', r.motivo, volver.concat([inicio]));
     cargarListas();
+    if (tipo === 'adjuntar') cargarPendientes(false);            // la lista cambió o el documento no sirve: se vuelve a leer, sin reintentar solo
+    return;
+  }
+  if (r.error === 'AMPLIACION_NO_INSTALADA') {
+    // La planilla no tiene la hoja: no se guardó nada y no hay nada que verificar. Lo cargado queda en el formulario
+    borrarLocal('pendiente');
+    cargarListas();                                              // las listas dirán "no disponible" y los botones nuevos se ocultan
+    resultado('mal', '❌', 'No se guardó', mensajeDe(r), tipo === 'adjuntar' ? [inicio] : [['◀ Volver al formulario', function () { abrirModulo(tipo); }], inicio]);
     return;
   }
   if (esDePin(r.error)) {
@@ -1831,6 +2362,11 @@ function mostrarPendiente(p) {
   $('pend-detalle').textContent = p.tipo === 'compra'
     ? 'Compra del ' + dmy(d.fecha) + ' · ' + d.proveedor + ' · ' + d.comprobante + ' ' + d.nro + ' · ' + ls.length + ' producto(s)' +
       (d.pago ? ' · con pago' : '')
+    : p.tipo === 'sinstock'
+      ? 'Compra o gasto sin stock del ' + dmy(d.fecha) + ' · ' + d.proveedor + ' · ' + d.comprobante + ' ' + d.nro + ' · ' + d.categoria + ' · ' +
+        monto(d.importe, d.moneda) + (d.foto ? '' : ' · sin documento')
+    : p.tipo === 'adjuntar'
+      ? 'Documento para la operación ' + d.idFila + ' (' + (d.foto && d.foto.tipo === 'pdf' ? 'PDF' : 'foto') + ')'
     : p.tipo === 'pago'
       ? 'Pago del ' + dmy(d.fecha) + ' a ' + d.proveedor + ' · ' + d.medio + ' ' + d.nro + ' · ' +
         ls.map(function (l) { return l.factura + ' · ' + monto(l.monto, d.moneda); }).join(' / ')
@@ -1851,13 +2387,15 @@ function entrar() {
 (function iniciar() {
   Object.keys(MODULOS).forEach(function (tipo) {
     var m = MODULOS[tipo];
-    var b = boton('btn btn-home' + (tipo === 'salida' ? ' btn-gris' : ''), undefined, function () { abrirModulo(tipo); });
+    var b = boton('btn btn-home' + (tipo === 'salida' || tipo === 'adjuntar' ? ' btn-gris' : ''), undefined, function () { abrirModulo(tipo); });
     b.id = 'btn-ir-' + tipo;
-    b.hidden = tipo === 'pago';                  // aparece cuando el servidor confirma que sabe de pagos
+    b.hidden = tipo === 'pago' || !!m.oculto;    // aparece cuando el servidor confirma que sabe de pagos / de compras sin stock
     var ico = crear('span', 'ico', m.icono);
     ico.setAttribute('aria-hidden', 'true');
     b.appendChild(ico);
-    b.appendChild(crear('span', '', m.titulo));
+    var rotulo = crear('span', '', m.titulo);
+    rotulo.id = 'txt-ir-' + tipo;
+    b.appendChild(rotulo);
     $('menu').appendChild(b);
   });
   $('datos-equipo').textContent = 'Equipo ' + estado.equipo;
@@ -1904,12 +2442,14 @@ function entrar() {
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') cerrarSelector(); });
 
   /* Compra */
-  ['c-comprobante', 'c-condicion', 'c-moneda', 'c-medio'].forEach(function (id) {
+  ['c-comprobante', 'c-condicion', 'c-moneda', 'c-medio', 'c-cuenta'].forEach(function (id) {
     $(id).addEventListener('click', function (ev) {
       var b = ev.target.closest('button');
       if (!b) return;
       if (id === 'c-comprobante' && elegido(id) !== b.getAttribute('data-valor')) $('c-nro').value = '';
       elegir(id, b.getAttribute('data-valor'));
+      if (id === 'c-cuenta') $(id).removeAttribute('data-auto');
+      if (id === 'c-medio') sugerirCuenta('c-medio', 'c-cuenta');
       pintarCompra();
     });
   });
@@ -1956,11 +2496,13 @@ function entrar() {
   });
 
   /* Pago */
-  ['g-medio', 'g-moneda'].forEach(function (id) {
+  ['g-medio', 'g-cuenta', 'g-moneda'].forEach(function (id) {
     $(id).addEventListener('click', function (ev) {
       var b = ev.target.closest('button');
       if (!b) return;
       elegir(id, b.getAttribute('data-valor'));
+      if (id === 'g-cuenta') $(id).removeAttribute('data-auto');
+      if (id === 'g-medio') sugerirCuenta('g-medio', 'g-cuenta');
       var campo = $(id).closest('.campo');
       campo.classList.remove('malo');
       campo.querySelector('.error').textContent = '';
@@ -1981,6 +2523,82 @@ function entrar() {
   $('p-salida').addEventListener('input', pintarSalida);
   $('s-agregar').addEventListener('click', function () { agregarYElegir('salida'); });
   $('s-limpiar').addEventListener('click', function () { delete estado.envio.salida; vaciarSalida(); window.scrollTo(0, 0); });
+
+  /* Compra o gasto sin stock */
+  ['x-comprobante', 'x-condicion', 'x-moneda'].forEach(function (id) {
+    $(id).addEventListener('click', function (ev) {
+      var b = ev.target.closest('button');
+      if (!b) return;
+      if (id === 'x-comprobante' && elegido(id) !== b.getAttribute('data-valor')) $('x-nro').value = '';
+      elegir(id, b.getAttribute('data-valor'));
+      pintarSinStock();
+    });
+  });
+  $('x-proveedor-btn').addEventListener('click', function () {
+    abrirSelector({
+      modo: 'proveedor', actual: $('x-proveedor').value,
+      alElegir: function (valor) {
+        $('x-proveedor').value = valor;
+        limpiarCampo('p-sinstock', 'proveedor');
+        pintarSinStock();
+      }
+    });
+  });
+  $('x-nro').addEventListener('input', function () {
+    if (elegido('x-comprobante') === 'Factura') {            // pone los guiones solo
+      var d = this.value.replace(/\D/g, '').substring(0, 13);
+      this.value = d.substring(0, 3) + (d.length > 3 ? '-' + d.substring(3, 6) : '') + (d.length > 6 ? '-' + d.substring(6) : '');
+    }
+  });
+  $('x-sn').addEventListener('click', function () { $('x-nro').value = 'S/N'; pintarSinStock(); });
+  $('x-dias-chips').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button');
+    if (b) $('x-dias').value = b.getAttribute('data-valor');
+  });
+  $('p-sinstock').addEventListener('input', pintarSinStock);
+  $('x-limpiar').addEventListener('click', function () { delete estado.envio.sinstock; vaciarSinStock(); window.scrollTo(0, 0); });
+  $('x-sin-doc').addEventListener('click', function () {
+    var si = !sinDocumento();
+    if (si) quitarFoto('x');                                  // sin documento: no queda ninguno elegido
+    this.setAttribute('aria-pressed', si ? 'true' : 'false');
+    limpiarCampo('p-sinstock', 'foto');
+  });
+  $('x-revisar').addEventListener('click', function () { var d = leerSinStock(); if (d) pantallaRevision('sinstock', d); });
+
+  /* Documento (foto o PDF) de una compra sin stock ("x") y de una operación pendiente ("a") */
+  ['x', 'a'].forEach(function (p) {
+    var elegirDoc = function (preparar) {
+      return function () {
+        if (!this.files || !this.files[0]) return;
+        preparar(p, this.files[0]);
+        // Si el archivo sirve (se está preparando), ya no hace falta el "todavía no lo tengo"
+        if (p === 'x' && (estado.preparando.x || estado.fotos.x)) $('x-sin-doc').setAttribute('aria-pressed', 'false');
+      };
+    };
+    $(p + '-foto-sacar').addEventListener('click', function () { $(p + '-foto-camara').click(); });
+    $(p + '-foto-elegir').addEventListener('click', function () { $(p + '-foto-archivo').click(); });
+    $(p + '-pdf-elegir').addEventListener('click', function () { $(p + '-pdf-archivo').click(); });
+    [p + '-foto-camara', p + '-foto-archivo'].forEach(function (id) { $(id).addEventListener('change', elegirDoc(prepararFoto)); });
+    $(p + '-pdf-archivo').addEventListener('change', elegirDoc(prepararPdf));
+    $(p + '-foto-quitar').addEventListener('click', function () { quitarFoto(p); });
+  });
+
+  /* Documentación pendiente */
+  $('d-actualizar').addEventListener('click', function () { cargarPendientes(true); });
+  $('a-otra').addEventListener('click', function () {
+    estado.adjuntar.sel = null;
+    quitarFoto('a');
+    delete estado.envio.adjuntar;
+    mostrarErrores('a-errores', []);
+    pintarPendientes();
+    window.scrollTo(0, 0);
+  });
+  $('a-adjuntar').addEventListener('click', function () {
+    var d = leerAdjuntar();
+    if (!d) return;
+    estado.revision = { tipo: 'adjuntar', datos: d, codigos: [], todo: false };
+    enviar('adjuntar', d, false, []);
+  });
 
   /* Revisar y guardar */
   $('c-revisar').addEventListener('click', function () { var d = leerCompra(); if (d) pantallaRevision('compra', d); });
@@ -2014,6 +2632,7 @@ function entrar() {
   vaciarCompra();
   vaciarSalida();
   vaciarPago();
+  vaciarSinStock();
   actualizarFormularios();
   $('datos-equipo').textContent = 'Equipo ' + estado.equipo + ' · versión ' + VERSION_PAGINA;
   if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(URL_SERVICIO)) {
