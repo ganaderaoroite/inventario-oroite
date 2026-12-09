@@ -327,7 +327,7 @@
       </div>
     </div>
 
-    <div class="campo" data-campo="foto">
+    <div class="campo" data-campo="foto" hidden>
       <span class="etiqueta">Foto de la factura <span class="opc">(obligatoria)</span></span>
       <div class="foto-botones">
         <button type="button" class="btn btn-gris" id="c-foto-sacar">📷 Sacar foto</button>
@@ -423,7 +423,7 @@
         <label for="g-nota">Nota <span class="opc">(opcional)</span></label>
         <input type="text" id="g-nota" maxlength="200" autocomplete="off">
       </div>
-      <div class="campo" data-campo="foto">
+      <div class="campo" data-campo="foto" hidden>
         <span class="etiqueta">Foto del comprobante <span class="opc">(opcional)</span></span>
         <div class="foto-botones">
           <button type="button" class="btn btn-gris" id="g-foto-sacar">📷 Sacar foto</button>
@@ -544,7 +544,7 @@
       <div class="error" role="alert"></div>
     </div>
 
-    <div class="campo" data-campo="foto">
+    <div class="campo" data-campo="foto" hidden>
       <span class="etiqueta">Documento <span class="opc" id="x-doc-tope">(foto o PDF de hasta 4 MB)</span></span>
       <div class="foto-botones">
         <button type="button" class="btn btn-gris" id="x-foto-sacar">📷 Sacar foto</button>
@@ -576,7 +576,7 @@
     <div id="d-detalle" hidden>
       <h2>Operación elegida</h2>
       <dl class="resumen" id="d-datos"></dl>
-      <div class="campo" data-campo="foto">
+      <div class="campo" data-campo="foto" hidden>
         <span class="etiqueta">Documento a adjuntar <span class="opc" id="a-doc-tope">(foto o PDF de hasta 4 MB)</span></span>
         <div class="foto-botones">
           <button type="button" class="btn btn-gris" id="a-foto-sacar">📷 Sacar foto</button>
@@ -715,7 +715,10 @@
 /* ===================== Configuración ===================== */
 /* Dirección de la aplicación web de Google (termina en /exec). Es lo ÚNICO que se cambia acá. */
 var URL_SERVICIO = 'https://script.google.com/macros/s/AKfycbzB9nIUT3HbGNMiatjGQUcG2T0KMT011aGyRsi_dqvLqP3W7Pb-WFIF6y8nUKyqN_mB/exec';
-var VERSION_PAGINA = '1.0.0';
+var VERSION_PAGINA = '1.0.1';
+/* 1.0.1: sin fotos ni documentos para cargar más rápido. El código de fotos sigue en la página, apagado: poner true lo vuelve a encender
+   (junto con FOTO_OBLIGATORIA = true en Codigo.gs si se quiere la foto obligatoria en compras). */
+var CON_FOTOS = false;
 var ESPERA_MAXIMA_MS = 120000;
 var ESPERA_PDF_MS = 240000;                  // un PDF de hasta 4 MB con señal mala tarda más en subir
 
@@ -929,7 +932,7 @@ function cargarListas() {
     guardarLocal('listas', JSON.stringify({ pagina: VERSION_PAGINA, guardadas: Date.now(), datos: r }));
     pintarBarra('');
     actualizarFormularios();
-    if (conSinStock()) cargarPendientes(false);                 // cuántas operaciones esperan su documento
+    if (CON_FOTOS && conSinStock()) cargarPendientes(false);    // cuántas operaciones esperan su documento
     if (estado.recargar) cargarListas();
   }, function () {
     estado.cargando = false;
@@ -1297,7 +1300,7 @@ function leerCompra() {
   }
   if (estado.preparando.c) marcar(s, 'foto', 'Esperá: se está preparando la foto', e);
   else if (estado.fotos.c) d.foto = { id: estado.fotos.c.id };
-  else if (!estado.listas || estado.listas.fotoObligatoria) marcar(s, 'foto', 'Falta la foto de la factura', e);
+  else if (CON_FOTOS && (!estado.listas || estado.listas.fotoObligatoria)) marcar(s, 'foto', 'Falta la foto de la factura', e);
   mostrarErrores('c-errores', e);
   return e.length ? null : d;
 }
@@ -1975,7 +1978,7 @@ function leerSinStock() {
   // El documento: foto, PDF, o "todavía no lo tengo" dicho de forma explícita (queda como documentación pendiente)
   if (estado.preparando.x) marcar(s, 'foto', 'Esperá: se está preparando el documento', e);
   else if (estado.fotos.x) d.foto = { id: estado.fotos.x.id, tipo: estado.fotos.x.tipo };
-  else if (!sinDocumento()) marcar(s, 'foto', 'Falta el documento: sacá una foto, elegí un PDF o tocá "Todavía no tengo el documento"', e);
+  else if (CON_FOTOS && !sinDocumento()) marcar(s, 'foto', 'Falta el documento: sacá una foto, elegí un PDF o tocá "Todavía no tengo el documento"', e);
   mostrarErrores('x-errores', e);
   return e.length ? null : d;
 }
@@ -1985,7 +1988,8 @@ function revisionSinStock(d) {
   var documento = !f ? 'Sin documento: queda como "Documentación pendiente"' : (f.tipo === 'pdf' ? 'PDF · ' + f.nombre + ' (' + miles(f.kb, 0) + ' KB)' : 'Foto');
   var datos = [['Fecha', dmy(d.fecha)], ['Proveedor', d.proveedor.trim()], ['Tipo de documento', d.comprobante], ['Número', d.nro],
     ['Categoría', d.categoria.trim()], ['Naturaleza', d.naturaleza || (cat ? cat.naturaleza : '')], ['Descripción', d.descripcion],
-    ['Condición', d.condicion + (d.dias ? ' a ' + d.dias + ' días' : '')], ['Moneda', d.moneda + (d.tc ? ' · TC ' + miles(d.tc) : '')], ['Documento', documento]];
+    ['Condición', d.condicion + (d.dias ? ' a ' + d.dias + ' días' : '')], ['Moneda', d.moneda + (d.tc ? ' · TC ' + miles(d.tc) : '')]];
+  if (CON_FOTOS) datos.push(['Documento', documento]);
   if (d.obs) datos.push(['Observaciones', d.obs]);
   return {
     titulo: 'Revisá la operación', datos: datos, lineas: [], avisos: avisos, foto: f && f.tipo !== 'pdf' ? f.base64 : '',
@@ -2131,7 +2135,8 @@ function actualizarFormularios() {
   // Compras sin stock y documentación pendiente: solo si la planilla tiene la ampliación (si no, todo igual que antes)
   var conSin = conSinStock();
   if ($('btn-ir-sinstock')) $('btn-ir-sinstock').hidden = !conSin;
-  if ($('btn-ir-adjuntar')) $('btn-ir-adjuntar').hidden = !conSin;
+  if ($('btn-ir-adjuntar')) $('btn-ir-adjuntar').hidden = !CON_FOTOS || !conSin;      // sin fotos ni documentos: nada que adjuntar
+  [].forEach.call(document.querySelectorAll('[data-campo="foto"]'), function (c) { c.hidden = !CON_FOTOS; });
   $('x-revisar').disabled = !conSin;
   if (!conSin) estado.pendientes = null;
   armarSinStock();
@@ -2287,7 +2292,7 @@ function responder(tipo, datos, envio, huella, r) {
     var filas = r.filas.map(function (f) { return f.hoja + ' fila ' + f.fila; }).join('\n');
     var marca = (tipo === 'compra' || tipo === 'sinstock') && datos.comprobante !== 'Factura' ? '\nQuedó marcado REVISAR ADMIN.' : '';
     if (r.comprobante) marca += '\nComprobante del pago: ' + r.comprobante;
-    if (tipo === 'sinstock' && !datos.foto) marca += '\nQuedó como Documentación pendiente: adjuntalo cuando lo tengas.';
+    if (CON_FOTOS && tipo === 'sinstock' && !datos.foto) marca += '\nQuedó como Documentación pendiente: adjuntalo cuando lo tengas.';
     if (tipo === 'adjuntar') marca += '\nDocumento adjuntado a ' + (r.idFila || datos.idFila) + '.';
     terminar(tipo);
     resultado('', '✅', 'Guardado', filas + marca, [otra, inicio], r.alertas || [], 'Se guardó con estos avisos:');
